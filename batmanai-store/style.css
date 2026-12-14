@@ -1,0 +1,17 @@
+/*
+Theme Name: BatmanAI Store
+Theme URI: https://bathmanai.ir/storekit/
+Author: Batman AI Studio
+Author URI: https://bathmanai.ir/
+Description: قالب تیره، راست‌چین و سبک فروشگاه محصولات دیجیتال برای ووکامرس. سازگار با کیت StoreKit (حساب کاربری اختصاصی، کیف پول، تیکت). بدون صفحه‌ساز، بدون وابستگی و قابل استفاده با هر افزونهٔ سئو.
+Version: 1.1.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 8.0
+License: MIT
+License URI: https://opensource.org/licenses/MIT
+Text Domain: batmanai-store
+Tags: rtl-language-support, e-commerce, custom-colors, custom-menu, featured-images, translation-ready, block-styles, wide-blocks
+*/
+
+/* استایل اصلی در assets/css/theme.css است (functions.php آن را صف می‌کند). */

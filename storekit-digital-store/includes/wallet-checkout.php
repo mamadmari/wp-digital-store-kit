@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Sam Gift — Wallet at checkout
- * Description: نمایش و استفاده از موجودی کیف پول در سبد خرید و پرداخت + پیام‌های فارسی.
- * Version: 1.0
+ * StoreKit — کیف پول در سبد خرید و تسویه‌حساب.
+ *
+ * @package StoreKit
  */
 
 if (!defined('ABSPATH')) { exit; }
@@ -56,7 +56,7 @@ function storekit_wallet_notice() {
     $enough = ($bal > 0 && $total > 0 && $bal + 0.5 >= $total);
     $color  = $enough ? '#22c55e' : '#f59e0b';
     echo '<div class="sk-wallet-note" style="direction:rtl;text-align:right;background:#101b2f;border:1px solid #22304b;border-right:4px solid ' . esc_attr($color) . ';border-radius:14px;padding:13px 16px;margin:0 0 18px;color:#c3d2e6;font-size:13px;line-height:1.9">';
-    echo '<b style="color:#f1f5ff">کیف پول گیفت باکس:</b> ';
+    echo '<b style="color:#f1f5ff">کیف پول ' . esc_html(storekit_brand()) . ':</b> ';
     if ($bal > 0) {
         echo 'موجودی شما <b style="color:#fff">' . wp_strip_all_tags(wc_price($bal)) . '</b> است. ';
         echo $enough

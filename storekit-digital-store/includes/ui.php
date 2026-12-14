@@ -1,7 +1,11 @@
 <?php
 /**
- * GiftBox kit front-end UI helpers (variation chips, etc.)
+ * StoreKit — کمک‌های ظاهری فروشگاه (چیپ‌های انتخاب متغیر محصول و…).
+ *
+ * @package StoreKit
  */
+
+if (!defined('ABSPATH')) { exit; }
 
 add_action('wp_footer', function () {
     if (is_admin() || !function_exists('is_product')) { return; }

@@ -1,11 +1,11 @@
 <?php
 /**
- * GiftBox kit shop customizations:
- * - header action icons (cart/account) + layout
- * - virtual-only checkout (email, name, phone)
- * - my-account cleanup (no addresses)
- * - wallet URL redirect
+ * StoreKit — شخصی‌سازی فروشگاه: چک‌اوت سه‌فیلدی، حساب کاربری بدون آدرس، آیکون‌های هدر.
+ *
+ * @package StoreKit
  */
+
+if (!defined('ABSPATH')) { exit; }
 
 /* ---------- 1) checkout fields: email + name + phone only ---------- */
 add_filter('woocommerce_default_address_fields', function ($fields) {

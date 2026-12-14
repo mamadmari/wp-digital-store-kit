@@ -1,5 +1,7 @@
 <?php
-/* GiftBox kit site tweaks: clean content, footer with enamad seal, contact redirect */
+/* StoreKit — پاک‌سازی محتوای سایت: پاراگراف‌های اضافه، ریدایرکت تماس و تعداد محصول در صفحه. */
+
+if (!defined('ABSPATH')) { exit; }
 add_action('init', function () {
     remove_filter('the_content', 'wpautop');
     remove_filter('the_excerpt', 'wpautop');

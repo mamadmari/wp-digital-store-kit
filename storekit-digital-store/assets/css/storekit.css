@@ -1,12 +1,11 @@
 
-/* == site1.css == */
 /* ============================================================
-   SAM GIFT — Design System (part 1: base, fonts, header, buttons)
+   StoreKit — Design System (part 1: base, fonts, header, buttons)
+   فونت‌ها از پوشهٔ خود پلاگین لود می‌شوند؛ نیازی به آپلود دستی نیست.
    ============================================================ */
-@font-face{font-family:'Vazirmatn';src:url('https://example.com/wp-content/uploads/storekit/fonts/Vazirmatn-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Vazirmatn';src:url('https://example.com/wp-content/uploads/storekit/fonts/Vazirmatn-500.woff2') format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'Vazirmatn';src:url('https://example.com/wp-content/uploads/storekit/fonts/Vazirmatn-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Vazirmatn';src:url('https://example.com/wp-content/uploads/storekit/fonts/Vazirmatn-800.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('../fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('../fonts/Vazirmatn-SemiBold.woff2') format('woff2');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('../fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700 900;font-display:swap}
 
 :root{
 --sk-ink:#0b1020;
@@ -682,9 +681,9 @@ ul.products li.product .ct-media-container img,
 @media(max-width:560px){.sk-footer .sk-foot-grid{grid-template-columns:1fr !important}}
 
 /* == site23.css == */
-/* part 23: header brand text, iranian category highlight, misc polish */
+/* part 23: header brand text (در قالب استورکیت برند از تنظیمات می‌آید) */
 #header .site-branding .site-logo-container{display:flex !important;align-items:center;gap:10px}
-#header .site-branding .site-logo-container::after{content:'گیفت باکس';font-weight:900;font-size:18px;color:#0f172a;white-space:nowrap;letter-spacing:.2px}
+#header .site-branding .site-logo-container::after{font-weight:900;font-size:18px;color:#f1f5ff;white-space:nowrap;letter-spacing:.2px}
 #header .site-branding img{max-height:44px !important;width:auto !important}
 @media(max-width:640px){#header .site-branding .site-logo-container::after{font-size:15.5px}#header .site-branding img{max-height:36px !important}}
 

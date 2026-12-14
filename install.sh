@@ -1,60 +1,49 @@
 #!/usr/bin/env bash
-# WP Digital Store Kit — installer
-# Usage: sudo bash install.sh /path/to/wordpress
+# نصب سریع StoreKit روی سرور لینوکس (وردپرس + ووکامرس)
+# استفاده:  sudo bash install.sh /path/to/wordpress
 set -euo pipefail
 
 WP_ROOT="${1:-}"
-if [ -z "$WP_ROOT" ]; then
-  echo "Usage: sudo bash install.sh /path/to/wordpress"
-  exit 1
-fi
-if [ ! -f "$WP_ROOT/wp-load.php" ]; then
-  echo "Error: $WP_ROOT does not look like a WordPress root (wp-load.php not found)."
+if [ -z "$WP_ROOT" ] || [ ! -d "$WP_ROOT/wp-content" ]; then
+  echo "مسیر ریشهٔ وردپرس را بدهید. مثال: sudo bash install.sh /var/www/html" >&2
   exit 1
 fi
 
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MU_DIR="$WP_ROOT/wp-content/mu-plugins"
-FONTS_DIR="$WP_ROOT/wp-content/uploads/storekit/fonts"
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_SRC="$SRC_DIR/storekit-digital-store"
+THEME_SRC="$SRC_DIR/batmanai-store"
+PLUGIN_DST="$WP_ROOT/wp-content/plugins/storekit-digital-store"
+THEME_DST="$WP_ROOT/wp-content/themes/batmanai-store"
 
-echo "==> WordPress root: $WP_ROOT"
-mkdir -p "$MU_DIR" "$FONTS_DIR"
+echo "→ کپی پلاگین در $PLUGIN_DST"
+mkdir -p "$WP_ROOT/wp-content/plugins"
+rm -rf "$PLUGIN_DST"
+cp -R "$PLUGIN_SRC" "$PLUGIN_DST"
 
-for f in "$SRC_DIR"/mu-plugins/*.php; do
-  base="$(basename "$f")"
-  if [ -f "$MU_DIR/$base" ]; then
-    cp -a "$MU_DIR/$base" "$MU_DIR/$base.bak-$(date +%Y%m%d%H%M)"
-    echo "    backup: $base.bak"
-  fi
-  cp -a "$f" "$MU_DIR/$base"
-  echo "==> installed mu-plugin: $base"
-done
+echo "→ کپی قالب در $THEME_DST"
+mkdir -p "$WP_ROOT/wp-content/themes"
+rm -rf "$THEME_DST"
+cp -R "$THEME_SRC" "$THEME_DST"
 
-chmod 644 "$MU_DIR"/storekit-*.php 2>/dev/null || true
+OWNER="$(stat -c '%U:%G' "$WP_ROOT/wp-content" 2>/dev/null || echo 'www-data:www-data')"
+chown -R "$OWNER" "$PLUGIN_DST" "$THEME_DST" 2>/dev/null || true
+find "$PLUGIN_DST" "$THEME_DST" -type d -exec chmod 755 {} \;
+find "$PLUGIN_DST" "$THEME_DST" -type f -exec chmod 644 {} \;
 
-if [ "$(id -u)" = "0" ]; then
-  OWNER="$(stat -c '%U' "$WP_ROOT/wp-content" 2>/dev/null || echo www-data)"
-  chown -R "$OWNER":"$OWNER" "$MU_DIR" 2>/dev/null || true
-  chown -R "$OWNER":"$OWNER" "$WP_ROOT/wp-content/uploads/storekit" 2>/dev/null || true
+if command -v wp >/dev/null 2>&1; then
+  echo "→ فعال‌سازی با WP-CLI"
+  (cd "$WP_ROOT" && wp plugin activate storekit-digital-store 2>/dev/null || true)
+  (cd "$WP_ROOT" && wp theme activate batmanai-store 2>/dev/null || true)
+  (cd "$WP_ROOT" && wp rewrite flush 2>/dev/null || true)
+else
+  echo "ℹ WP-CLI نصب نیست: از پیشخوان وردپرس پلاگین «StoreKit» و قالب «BatmanAI Store» را فعال کنید."
 fi
 
-cat <<'EOF'
+cat <<'TXT'
 
-==> Done. Next steps (manual):
-
-1) Fonts: copy Vazirmatn-400/500/700/800.woff2 into
-   wp-content/uploads/storekit/fonts/
-
-2) CSS: paste css/storekit.css into Customizer -> Additional CSS.
-   IMPORTANT: replace ">" with a space first:
-     sed 's/>/ /g' css/storekit.css > storekit-safe.css
-   and replace example.com with your own domain.
-
-3) Checkout page must use the shortcode [woocommerce_checkout] (not the block).
-
-4) WooCommerce -> Settings -> Accounts: disable guest checkout.
-
-5) Set up SMTP (WP Mail SMTP) and verify SPF/DKIM.
-
-Full guide: docs/INSTALL-fa.md
-EOF
+✓ نصب انجام شد. قدم‌های بعدی:
+  1) ووکامرس ← استورکیت: نام برند، ایمیل/شمارهٔ پشتیبانی، نماد اعتماد و لوگوی ایمیل را پر کنید.
+  2) صفحه‌های سبد/تسویه‌حساب/حساب کاربری را با شورت‌کد بسازید:
+     [woocommerce_cart] · [woocommerce_checkout] · [woocommerce_my_account]
+  3) محصولات را «مجازی» کنید و یک خرید آزمایشی انجام دهید.
+TXT

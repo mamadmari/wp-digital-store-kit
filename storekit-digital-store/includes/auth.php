@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Sam Gift — Auth & Checkout
- * Description: فرم ورود/ثبت‌نام اختصاصی با کد یکبارمصرف ایمیل، اجبار ورود برای خرید، و چک‌اوت بدون آدرس.
- * Version: 1.1
+ * StoreKit — ثبت‌نام/ورود اختصاصی با کد تأیید ایمیل + چک‌اوت بدون آدرس.
+ *
+ * @package StoreKit
  */
 
 if (!defined('ABSPATH')) { exit; }
@@ -128,8 +128,8 @@ function storekit_send_otp() {
     }
 
     $code = (string) wp_rand(100000, 999999);
-    $body = "سلام،\n\nکد تأیید ثبت‌نام شما در گیفت باکس: " . $code . "\n\nاین کد ۱۰ دقیقه اعتبار دارد.\nاگر شما این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.\n\nگیفت باکس — example.com";
-    $sent = wp_mail($email, 'کد تأیید ثبت‌نام گیفت باکس: ' . $code, $body, array('Content-Type: text/plain; charset=UTF-8'));
+    $body = "سلام،\n\nکد تأیید ثبت‌نام شما در " . storekit_brand() . ": " . $code . "\n\nاین کد ۱۰ دقیقه اعتبار دارد.\nاگر شما این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.\n\n" . storekit_brand() . " — " . wp_parse_url(home_url('/'), PHP_URL_HOST);
+    $sent = wp_mail($email, 'کد تأیید ثبت‌نام ' . storekit_brand() . ': ' . $code, $body, array('Content-Type: text/plain; charset=UTF-8'));
     if (!$sent) { wp_send_json_error(array('msg' => 'ارسال ایمیل ناموفق بود؛ دوباره تلاش کنید.')); }
 
     set_transient($key, array('code' => $code, 'at' => time()), 10 * MINUTE_IN_SECONDS);

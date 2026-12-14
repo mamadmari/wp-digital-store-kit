@@ -1,9 +1,16 @@
 <?php
 /**
- * GiftBox kit support tickets — My Account endpoint "tickets".
+ * StoreKit — تیکت پشتیبانی داخل حساب کاربری (endpoint «tickets»).
+ *
+ * @package StoreKit
  */
 
-add_action('init', function () {
+if (!defined('ABSPATH')) { exit; }
+
+/**
+ * ثبت نوع محتوا و endpoint تیکت‌ها (در فعال‌سازی هم صدا زده می‌شود).
+ */
+function storekit_register_ticket_post_type() {
     register_post_type('storekit_ticket', array(
         'label' => 'تیکت‌ها',
         'labels' => array('name' => 'تیکت‌ها', 'singular_name' => 'تیکت'),
@@ -13,11 +20,10 @@ add_action('init', function () {
         'menu_icon' => 'dashicons-format-chat',
         'supports' => array('title', 'editor', 'comments'),
     ));
-}, 5);
-
-add_action('init', function () {
     add_rewrite_endpoint('tickets', EP_ROOT | EP_PAGES);
-}, 10);
+}
+
+add_action('init', 'storekit_register_ticket_post_type', 5);
 
 add_filter('woocommerce_get_query_vars', function ($vars) {
     $vars['tickets'] = 'tickets';

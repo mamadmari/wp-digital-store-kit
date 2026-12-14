@@ -1,28 +1,41 @@
 <?php
 /**
- * Plugin Name: Sam Gift — Login & Reset Password skin
- * Description: طراحی اختصاصی صفحه ورود و بازیابی رمز وردپرس با تم گیفت باکس.
- * Version: 1.0
+ * StoreKit — اسکین صفحهٔ ورود و بازیابی رمز وردپرس.
+ *
+ * @package StoreKit
  */
 
 if (!defined('ABSPATH')) { exit; }
 
 add_filter('login_headerurl', function () { return home_url('/'); });
-add_filter('login_headertext', function () { return 'گیفت باکس'; });
+add_filter('login_headertext', function () { return storekit_brand(); });
+
+/**
+ * متن امن برای استفاده داخل CSS (حذف کوتیشن‌ها).
+ *
+ * @param string $text متن.
+ * @return string
+ */
+function storekit_css_text($text) {
+    return str_replace(array('"', "'", '<', '>'), '', (string) $text);
+}
 
 add_action('login_enqueue_scripts', 'storekit_login_skin');
 function storekit_login_skin() {
-    $fonts = content_url('uploads/storekit/fonts/');
+    $fonts = STOREKIT_URL . 'assets/fonts/';
+    $brand = storekit_css_text(storekit_brand());
+    $tag   = storekit_css_text(storekit_opt('tagline', ''));
     ?>
 <style type="text/css">
-@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-400.woff2'); ?>') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-700.woff2'); ?>') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-800.woff2'); ?>') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-Regular.woff2'); ?>') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-SemiBold.woff2'); ?>') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('<?php echo esc_url($fonts . 'Vazirmatn-Bold.woff2'); ?>') format('woff2');font-weight:700 800;font-display:swap}
 html,body.login{background:#0b1220 !important;font-family:'Vazirmatn',Tahoma,sans-serif !important;color:#e8eefb;min-height:100vh}
 body.login{background-image:radial-gradient(900px 500px at 85% -10%,rgba(109,94,252,.35),transparent 60%),radial-gradient(700px 420px at 10% 110%,rgba(34,211,238,.18),transparent 60%) !important;background-repeat:no-repeat !important;background-attachment:fixed !important;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 16px;box-sizing:border-box}
-body.login::before{content:"گیفت باکس";display:block;margin:0 auto 4px;text-align:center;font-size:23px;font-weight:800;color:#f1f5ff;width:100%;max-width:430px;letter-spacing:.2px}
+body.login::before{content:"<?php echo esc_html($brand); ?>";display:block;margin:0 auto 4px;text-align:center;font-size:23px;font-weight:800;color:#f1f5ff;width:100%;max-width:430px;letter-spacing:.2px}
 body.login::after{content:"";display:none}
-#login::before{content:"اکانت، اشتراک و گیفت کارت اورجینال";display:block;margin:0 auto 18px;text-align:center;font-size:12.5px;color:#93a6c2;line-height:1.8}
+#login::before{content:"<?php echo esc_html($tag); ?>";display:block;margin:0 auto 18px;text-align:center;font-size:12.5px;color:#93a6c2;line-height:1.8}
+
 #login{width:100% !important;max-width:420px;padding:0 !important;margin:0 auto !important}
 #login h1{display:none !important}
 #login form{background:#101b2f !important;border:1px solid #22304b !important;border-radius:20px !important;padding:26px 24px 22px !important;box-shadow:0 30px 70px -50px #000 !important;margin-top:0 !important;color:#cfdcf0}
