@@ -11,12 +11,12 @@
 |---|---|
 | `استورکیت` | نام برند شما |
 | `example.com` | دامنهٔ شما |
-| `support@example.com` | ایمیل پشتیبانی |
+| ایمیل پشتیبانی | فیلد «ایمیل پشتیبانی» در تنظیمات |
 | `StoreKit` | نام لاتین برند (در کامنت‌ها) |
 
 مواردی که باید دستی بررسی شوند:
 
-- `storekit-footer.php`: نام برند، لینک شبکه‌های اجتماعی، کپی‌رایت و نماد اعتماد (`id=0000000&Code=YOUR-ENAMAD-CODE`)
+- `includes/footer.php`: نام برند، لینک شبکه‌های اجتماعی، کپی‌رایت و نماد اعتماد (`id=0000000&Code=YOUR-ENAMAD-CODE`)
 - `storekit-login.php`: عنوان صفحهٔ ورود
 - `storekit-mail.php`: نام فرستنده، فوتر و موضوع ایمیل‌ها
 - `storekit-wallet-checkout.php`: متن پیام موجودی
@@ -47,7 +47,7 @@
 | چه چیزی | کجا |
 |---|---|
 | عنوان تب‌های حساب کاربری | `storekit-shop.php` |
-| ستون‌های فوتر | `storekit-footer.php` |
+| ستون‌های فوتر | `includes/footer.php` |
 | پیام‌های خطا/موفقیت ثبت‌نام | `storekit-auth.php` |
 | موضوع و سرتیتر ایمیل ووکامرس | `storekit-mail.php` |
 | پیام موجودی کیف پول | `storekit-wallet-checkout.php` |
