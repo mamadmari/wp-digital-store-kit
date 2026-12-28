@@ -3,7 +3,8 @@
  * Plugin Name:       StoreKit — Digital Store Kit
  * Plugin URI:        https://bathmanai.ir/storekit/
  * Description:       کیت کامل فروشگاه محصولات دیجیتال روی ووکامرس: حساب کاربری اختصاصی با کد تأیید ایمیل، تسویه‌حساب بدون آدرس، کیف پول، تیکت پشتیبانی، قالب ایمیل برند و اسکین صفحهٔ ورود. همراه با داشبورد مدیریتی (برند، لوگو، رنگ‌ها)، نصب یک‌کلیکی صفحات و محصولات نمونه و راهنمای راه‌اندازی.
- * Version:           2.0.0
+ * Version:           2.1.0
+ * Update URI:        https://github.com/mamadmari/wp-digital-store-kit
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Batman AI Studio
@@ -20,7 +21,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_VERSION', '2.0.0');
+define('STOREKIT_VERSION', '2.1.0');
 define('STOREKIT_FILE', __FILE__);
 define('STOREKIT_PATH', plugin_dir_path(__FILE__));
 define('STOREKIT_URL', plugin_dir_url(__FILE__));
@@ -193,7 +194,7 @@ function storekit_render_settings() {
  * 3) بارگذاری فایل‌های کیت
  * ---------------------------------------------------------------------- */
 
-$storekit_includes = array('content', 'ui', 'shop', 'auth', 'login', 'mail', 'wallet-checkout', 'tickets', 'footer', 'demo', 'admin');
+$storekit_includes = array('content', 'ui', 'shop', 'auth', 'login', 'mail', 'wallet-checkout', 'tickets', 'footer', 'demo', 'admin', 'updater');
 
 foreach ($storekit_includes as $storekit_part) {
     $storekit_file = STOREKIT_PATH . 'includes/' . $storekit_part . '.php';
