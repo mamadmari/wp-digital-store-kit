@@ -381,7 +381,7 @@ body.page-id-83 #main{padding-top:0}
 .woocommerce ul.products li.product .product-categories a,.woocommerce ul.products li.product .posted_in a{color:var(--sk-muted)}
 .woocommerce ul.products li.product .button{margin-top:10px}
 
-.woocommerce-ordering select{min-width:210px !important;padding:11px 16px !important;background:#fff !important;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6d5efc 50%),linear-gradient(135deg,#6d5efc 50%,transparent 50%) !important;background-position:calc(0% + 18px) calc(50% + 2px),calc(0% + 23px) calc(50% + 2px) !important;background-size:5px 5px,5px 5px !important;background-repeat:no-repeat !important}
+.woocommerce-ordering select{min-width:210px !important;padding:11px 16px !important;background:#fff !important;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sk-primary) 50%),linear-gradient(135deg,var(--sk-primary) 50%,transparent 50%) !important;background-position:calc(0% + 18px) calc(50% + 2px),calc(0% + 23px) calc(50% + 2px) !important;background-size:5px 5px,5px 5px !important;background-repeat:no-repeat !important}
 .woocommerce .woocommerce-result-count{margin:0 !important;line-height:2}
 body.woocommerce-shop .hero-section,body.tax-product_cat .hero-section,body.archive .hero-section,body.single-product .hero-section{padding:22px 0 !important}
 body.woocommerce-shop .hero-section .entry-title,body.tax-product_cat .hero-section .entry-title,body.single-product .hero-section .entry-title{font-size:clamp(1.5rem,2.4vw,2.1rem) !important}
@@ -841,10 +841,10 @@ blockquote,.wp-block-quote{background:#101b2f;border-color:#2a3a58;color:#dbe6f7
 /* buttons */
 .woocommerce #respond input#submit,.woocommerce a.button,.woocommerce button.button,.woocommerce input.button,
 .woocommerce #payment #place_order,.ct-button,.wp-block-button__link,.single_add_to_cart_button{
-  background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;color:#fff !important;border:0 !important;
+  background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;color:#fff !important;border:0 !important;
   border-radius:12px !important;font-weight:800 !important;transition:.18s}
 .woocommerce a.button:hover,.woocommerce button.button:hover,.single_add_to_cart_button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.woocommerce a.button.alt,.woocommerce button.button.alt{background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important}
+.woocommerce a.button.alt,.woocommerce button.button.alt{background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important}
 
 /* inputs */
 .woocommerce form .form-row input.input-text,.woocommerce form .form-row textarea,.woocommerce form .form-row select,
@@ -862,7 +862,7 @@ select option{background:#0f1a2e;color:#e8eefb}
 .sk-varchip{cursor:pointer;border:1.5px solid #2a3a58;background:#0f1a2e;color:#dbe6f7;border-radius:12px;
   padding:9px 16px;font-size:13.5px;font-weight:700;line-height:1;transition:.16s}
 .sk-varchip:hover{border-color:#7c6cff;color:#fff}
-.sk-varchip.is-active{background:linear-gradient(135deg,#6d5efc,#8b5cf6);border-color:transparent;color:#fff}
+.sk-varchip.is-active{background:linear-gradient(135deg,var(--sk-primary),#8b5cf6);border-color:transparent;color:#fff}
 .sk-hide-select{display:none !important}
 
 /* quantity */
@@ -918,7 +918,7 @@ main#main .product .woocommerce-product-gallery{background:#0e1829 !important;bo
 main#main .product .woocommerce-tabs{background:#121c31 !important;border:1px solid #22304b !important}
 main#main .product .woocommerce-tabs ul.tabs li{background:#0f1a2e !important;border:1px solid #22304b !important}
 main#main .product .woocommerce-tabs ul.tabs li a{color:#b7c6de !important}
-main#main .product .woocommerce-tabs ul.tabs li.active{background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;border-color:transparent !important}
+main#main .product .woocommerce-tabs ul.tabs li.active{background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;border-color:transparent !important}
 main#main .product .woocommerce-tabs ul.tabs li.active a{color:#fff !important}
 main#main .product .product_title{color:#f2f6ff !important}
 main#main .product .summary .price{color:#b9c4ff !important}
@@ -936,7 +936,7 @@ main#main .product .product_meta{border-top:1px solid #22304b !important;padding
 .woocommerce-account .woocommerce-MyAccount-navigation ul li a{color:#c7d4e9 !important}
 .woocommerce-account .woocommerce-MyAccount-navigation ul li.is-active a{background:#1d2b49 !important;color:#fff !important}
 .woocommerce nav.woocommerce-pagination ul li a,.woocommerce nav.woocommerce-pagination ul li span{background:#0f1a2e !important;border-color:#273552 !important;color:#cfdcf0 !important}
-.woocommerce nav.woocommerce-pagination ul li span.current{background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;color:#fff !important}
+.woocommerce nav.woocommerce-pagination ul li span.current{background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;color:#fff !important}
 .woocommerce table.shop_table,.woocommerce table.shop_table td,.woocommerce table.shop_table th{background:transparent !important;color:#dfe8f7 !important;border-color:#22304b !important}
 
 /* blog */
@@ -979,7 +979,7 @@ main#main .product .product_meta a{color:#9db0cc !important}
 .sk-footer .sk-wrap{max-width:1200px;margin-inline:auto;padding-inline:20px}
 .sk-foot-top{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:32px;padding-bottom:30px}
 .sk-foot-brand .sk-foot-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:14px}
-.sk-foot-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6d5efc,#22d3ee);color:#fff;font-weight:900;font-size:18px}
+.sk-foot-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--sk-primary),#22d3ee);color:#fff;font-weight:900;font-size:18px}
 .sk-foot-brand b{color:#f1f5ff;font-size:20px;font-weight:900}
 .sk-foot-brand p{font-size:12.8px;line-height:2;color:#93a6c2;margin:0 0 14px}
 .sk-foot-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -1260,7 +1260,7 @@ body.page .entry-content td,body.page .entry-content th{border-color:#22304b !im
   padding:14px 16px !important;max-width:100% !important;
 }
 .sk-prod h2,.sk-prod h3{color:#f1f5ff !important}
-.sk-prod h2::before{background:linear-gradient(180deg,#6d5efc,#22d3ee) !important}
+.sk-prod h2::before{background:linear-gradient(180deg,var(--sk-primary),#22d3ee) !important}
 .sk-prod li{color:#b9c8de !important}
 .sk-prod .sk-spec{width:100% !important;max-width:100% !important;table-layout:fixed !important;background:#101b2f !important;border-color:#22304b !important;border-radius:14px !important;overflow:hidden !important}
 .sk-prod .sk-spec th{background:#131f36 !important;color:#eef3ff !important;border-color:#22304b !important;width:32% !important}
@@ -1617,7 +1617,7 @@ body.page .entry-content table{max-width:100% !important}
   font-family:inherit !important;box-shadow:none !important;
 }
 .sk-field input::placeholder{color:#64748b !important}
-.sk-field input:focus{border-color:#6d5efc !important;outline:0;box-shadow:0 0 0 3px rgba(109,94,252,.18) !important}
+.sk-field input:focus{border-color:var(--sk-primary) !important;outline:0;box-shadow:0 0 0 3px rgba(109,94,252,.18) !important}
 .sk-auth-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sk-otp-row{display:flex;gap:8px;align-items:stretch;min-width:0}
 .sk-otp-row input{flex:1 1 auto;min-width:0}
@@ -1632,7 +1632,7 @@ body.page .entry-content table{max-width:100% !important}
 .sk-otp-hint.bad{color:#ff9aa8}
 .sk-auth-btn{
   width:100%;margin-top:6px;border:0;border-radius:12px;padding:12px 16px;
-  background:linear-gradient(135deg,#6d5efc,#8b7bff);color:#fff;font-weight:800;font-size:14px;
+  background:linear-gradient(135deg,var(--sk-primary),#8b7bff);color:#fff;font-weight:800;font-size:14px;
   cursor:pointer;font-family:inherit;box-shadow:0 12px 26px -18px rgba(109,94,252,.9);
 }
 .sk-auth-btn:hover{filter:brightness(1.06)}
@@ -1725,7 +1725,7 @@ body.woocommerce-account .woocommerce table.shop_table tfoot td{background:#1420
 body.woocommerce-account .woocommerce-info,body.woocommerce-account .woocommerce-message,
 body.woocommerce-account .woocommerce-error,body.woocommerce-account .woocommerce-noreviews{
   background:#142033 !important;color:#c9d6ea !important;border:1px solid #22304b !important;
-  border-right:4px solid #6d5efc !important;border-left-width:1px !important;border-radius:14px !important;
+  border-right:4px solid var(--sk-primary) !important;border-left-width:1px !important;border-radius:14px !important;
   box-shadow:none !important;padding:14px 16px !important;line-height:1.85
 }
 body.woocommerce-account .woocommerce-error{border-right-color:#ef4444 !important}
@@ -1734,7 +1734,7 @@ body.woocommerce-account .woocommerce-info a,body.woocommerce-account .woocommer
 body.woocommerce-account .woocommerce-MyAccount-content .button,
 body.woocommerce-account .woocommerce-MyAccount-content button.button,
 body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Button{
-  background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;color:#fff !important;border:0 !important;
+  background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;color:#fff !important;border:0 !important;
   border-radius:12px !important;padding:11px 18px !important;font-weight:700 !important;font-size:13.5px !important;
   box-shadow:none !important;text-shadow:none !important;min-height:42px;line-height:1.5
 }
@@ -1752,7 +1752,7 @@ body.woocommerce-account .woocommerce-MyAccount-content select{
 }
 body.woocommerce-account .woocommerce-MyAccount-content input:focus,
 body.woocommerce-account .woocommerce-MyAccount-content textarea:focus{
-  border-color:#6d5efc !important;box-shadow:0 0 0 3px rgba(109,94,252,.18) !important;outline:0 !important
+  border-color:var(--sk-primary) !important;box-shadow:0 0 0 3px rgba(109,94,252,.18) !important;outline:0 !important
 }
 body.woocommerce-account .woocommerce-MyAccount-content fieldset{
   border:1px dashed #2a3a58 !important;border-radius:14px !important;padding:16px !important;margin:18px 0 0 !important
@@ -1778,7 +1778,7 @@ body.woocommerce-account .woo-wallet-my-wallet-container{color:#c3d2e6 !importan
 body.woocommerce-account .woo-wallet-header h2{color:#f1f5ff !important;font-size:1.25rem !important;margin:0 0 6px !important;background:transparent !important}
 body.woocommerce-account .woo-wallet-header p{color:#93a6c2 !important;margin:0 0 18px !important;font-size:12.5px !important;line-height:1.9}
 body.woocommerce-account .woo-wallet-balance-card{
-  background:linear-gradient(135deg,#4f46e5,#6d5efc 55%,#22d3ee 160%) !important;
+  background:linear-gradient(135deg,#4f46e5,var(--sk-primary) 55%,#22d3ee 160%) !important;
   border:0 !important;border-radius:18px !important;padding:22px 24px !important;
   box-shadow:0 22px 45px -34px rgba(109,94,252,.95) !important;color:#fff !important
 }
@@ -1844,9 +1844,9 @@ body.woocommerce-account .sk-tk-form textarea{
 }
 body.woocommerce-account .sk-tk-new input:focus,
 body.woocommerce-account .sk-tk-new textarea:focus,
-body.woocommerce-account .sk-tk-form textarea:focus{border-color:#6d5efc !important;outline:0 !important}
+body.woocommerce-account .sk-tk-form textarea:focus{border-color:var(--sk-primary) !important;outline:0 !important}
 body.woocommerce-account .sk-btn{
-  background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;color:#fff !important;border:0 !important;
+  background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;color:#fff !important;border:0 !important;
   border-radius:12px !important;padding:11px 18px !important;font-weight:700 !important;font-size:13.5px !important;min-height:42px
 }
 body.woocommerce-account .sk-tk{background:#142033 !important;border:1px solid #22304b !important;border-radius:16px !important}
@@ -1864,7 +1864,7 @@ body.woocommerce-account .woocommerce-MyAccount-navigation ul li a{
   background:#16233c !important;border:1px solid #22304b !important;font-size:13.5px;font-weight:600;text-decoration:none
 }
 body.woocommerce-account .woocommerce-MyAccount-navigation ul li.is-active a{
-  background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;border-color:transparent !important;color:#fff !important
+  background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;border-color:transparent !important;color:#fff !important
 }
 body.woocommerce-account .woocommerce-MyAccount-navigation ul li a:hover{border-color:#3a4b6d !important;color:#fff !important}
 
@@ -1976,11 +1976,11 @@ body.woocommerce-account .woo-wallet-transactions-list .woocommerce-Price-amount
 body.woocommerce-account .woo-wallet-transactions{background:transparent !important;color:#c3d2e6 !important}
 body.woocommerce-account .woo-wallet-my-wallet-container .button,
 body.woocommerce-account .woo-wallet-my-wallet-container button{
-  background:linear-gradient(135deg,#6d5efc,#8b5cf6) !important;color:#fff !important;border:0 !important;
+  background:linear-gradient(135deg,var(--sk-primary),#8b5cf6) !important;color:#fff !important;border:0 !important;
   border-radius:12px !important;padding:10px 16px !important;font-weight:700 !important;min-height:40px
 }
 body.woocommerce-account .woo-wallet-my-wallet-container .woocommerce-form__label{color:#c3d2e6 !important}
-body.woocommerce-account .woo-wallet-my-wallet-container .woocommerce-form__input{accent-color:#6d5efc}
+body.woocommerce-account .woo-wallet-my-wallet-container .woocommerce-form__input{accent-color:var(--sk-primary)}
 
 
 /* ---- 10) دکمه‌های فرم حساب: راست‌چین ---- */
@@ -1995,7 +1995,7 @@ body.woocommerce-account .woocommerce-MyAccount-content p:last-of-type .button{
 .woocommerce-checkout #payment ul.payment_methods{background:transparent !important;border-bottom:1px solid #22304b !important;padding:0 0 8px !important}
 .woocommerce-checkout #payment ul.payment_methods li{text-align:right !important;color:#c3d2e6 !important;padding:6px 0 !important}
 .woocommerce-checkout #payment ul.payment_methods li label{color:#e8eefb !important;display:inline-block !important;font-size:13.5px !important;line-height:1.8;vertical-align:top}
-.woocommerce-checkout #payment ul.payment_methods li input.input-radio{float:right !important;margin:4px 0 0 8px !important;accent-color:#6d5efc}
+.woocommerce-checkout #payment ul.payment_methods li input.input-radio{float:right !important;margin:4px 0 0 8px !important;accent-color:var(--sk-primary)}
 .woocommerce-checkout #payment ul.payment_methods li img{max-height:26px;width:auto;margin:0 6px 0 0}
 .woocommerce-checkout #payment div.payment_box{background:#0e1830 !important;color:#c3d2e6 !important;border-radius:12px !important;font-size:13px !important;line-height:1.9}
 .woocommerce-checkout #payment div.payment_box a{color:#a9b8ff !important}

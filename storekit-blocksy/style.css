@@ -1,0 +1,18 @@
+/*
+Theme Name: StoreKit Blocksy Child
+Theme URI: https://bathmanai.ir/storekit/
+Description: قالب فرزند Blocksy برای کیت فروشگاه دیجیتال استورکیت. ظاهر سایت (رنگ‌ها، کارت‌ها، دکمه‌ها) را پلاگین استورکیت می‌سازد؛ این قالب فقط قالب پایه را می‌گیرد و تنظیمات فروشگاه (تعداد ستون، متن دکمه، پشتیبانی گالری) را هم‌گام می‌کند.
+Author: Batman AI Studio
+Author URI: https://bathmanai.ir/
+Template: blocksy
+Version: 2.0.0
+Requires at least: 6.4
+Requires PHP: 8.0
+License: MIT
+License URI: https://opensource.org/licenses/MIT
+Text Domain: storekit-blocksy
+Tags: woocommerce, rtl, e-commerce, child-theme
+*/
+
+/* رنگ‌ها، فونت وزیرمتن و همهٔ استایل‌ها از پلاگین استورکیت لود می‌شوند
+   (ووکامرس ▸ استورکیت ▸ برند و ظاهر). این فایل فقط برای جای استایل‌های اختصاصی شماست. */
