@@ -146,8 +146,18 @@ function storekit_send_otp() {
     }
 
     $code = (string) wp_rand(100000, 999999);
-    $body = "سلام،\n\nکد تأیید ثبت‌نام شما در " . storekit_brand() . ": " . $code . "\n\nاین کد ۱۰ دقیقه اعتبار دارد.\nاگر شما این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.\n\n" . storekit_brand() . " — " . wp_parse_url(home_url('/'), PHP_URL_HOST);
-    $sent = wp_mail($email, 'کد تأیید ثبت‌نام ' . storekit_brand() . ': ' . $code, $body, array('Content-Type: text/plain; charset=UTF-8'));
+    $body_text = "سلام،\n\nکد تأیید ثبت‌نام شما در " . storekit_brand() . ": " . $code . "\n\nاین کد ۱۰ دقیقه اعتبار دارد.\nاگر شما این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.\n\n" . storekit_brand() . " — " . wp_parse_url(home_url('/'), PHP_URL_HOST);
+    if (function_exists('storekit_mail_wrap')) {
+        $otp_html = '<p style="margin:0 0 14px">سلام 👋</p>'
+            . '<p style="margin:0 0 16px">کد تأیید ثبت‌نام شما در ' . esc_html(storekit_brand()) . ':</p>'
+            . '<div style="margin:0 0 18px;text-align:center"><span style="display:inline-block;direction:ltr;font-family:Tahoma,Arial,sans-serif;font-size:30px;font-weight:bold;letter-spacing:8px;color:#ffffff;background:#6d5efc;border-radius:14px;padding:12px 22px;">' . esc_html($code) . '</span></div>'
+            . '<p style="margin:0 0 10px">این کد <b style="color:#f1f5ff">۱۰ دقیقه</b> اعتبار دارد و فقط برای ثبت‌نام در همین سایت استفاده می‌شود.</p>'
+            . '<p style="margin:0;font-size:13px;color:#8ea1bd">اگر شما این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.</p>';
+        $body = storekit_mail_wrap('کد تأیید ثبت‌نام', $otp_html, array('note' => 'کد را در صفحهٔ عضویت وارد کنید.'));
+        $sent = wp_mail($email, 'کد تأیید ثبت‌نام ' . storekit_brand() . ': ' . $code, $body, array('Content-Type: text/html; charset=UTF-8'));
+    } else {
+        $sent = wp_mail($email, 'کد تأیید ثبت‌نام ' . storekit_brand() . ': ' . $code, $body_text, array('Content-Type: text/plain; charset=UTF-8'));
+    }
     if (!$sent) { wp_send_json_error(array('msg' => 'ارسال ایمیل ناموفق بود؛ دوباره تلاش کنید.')); }
 
     set_transient($key, array('code' => $code, 'at' => time()), 10 * MINUTE_IN_SECONDS);

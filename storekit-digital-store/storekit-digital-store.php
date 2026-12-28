@@ -3,7 +3,7 @@
  * Plugin Name:       StoreKit — Digital Store Kit
  * Plugin URI:        https://bathmanai.ir/storekit/
  * Description:       کیت کامل فروشگاه محصولات دیجیتال روی ووکامرس: حساب کاربری اختصاصی با کد تأیید ایمیل، تسویه‌حساب بدون آدرس، کیف پول، تیکت پشتیبانی، قالب ایمیل برند و اسکین صفحهٔ ورود. بدون وابستگی به صفحه‌ساز.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Batman AI Studio
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_VERSION', '1.1.1');
+define('STOREKIT_VERSION', '1.1.2');
 define('STOREKIT_FILE', __FILE__);
 define('STOREKIT_PATH', plugin_dir_path(__FILE__));
 define('STOREKIT_URL', plugin_dir_url(__FILE__));
