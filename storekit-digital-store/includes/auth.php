@@ -7,6 +7,11 @@
 
 if (!defined('ABSPATH')) { exit; }
 
+function storekit_auth_trace($what, $email = '') {
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+    error_log('[storekit-auth] ' . $what . ' | ' . $email . ' | ' . $ip);
+}
+
 function storekit_auth_msg() {
     $codes = array(
         'login_ok'   => 'خوش آمدید! وارد حساب کاربری شدید.',
@@ -17,6 +22,7 @@ function storekit_auth_msg() {
         'missing'        => 'لطفاً همه فیلدهای لازم را پر کنید.',
         'badlogin'       => 'ایمیل یا رمز عبور درست نیست.',
         'email_exists'   => 'این ایمیل قبلاً ثبت شده است. وارد شوید یا رمز را بازیابی کنید.',
+        'signup_failed'  => 'ثبت‌نام انجام نشد؛ لطفاً دوباره تلاش کنید. اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.',
         'bad_email'      => 'ایمیل واردشده معتبر نیست.',
         'bad_phone'      => 'شماره تماس باید با ۰۹ شروع شود و ۱۱ رقم باشد.',
         'short_pass'     => 'رمز عبور باید حداقل ۸ نویسه باشد.',
@@ -80,7 +86,7 @@ function storekit_handle_auth_posts() {
     if ($act === 'register') {
         $first = sanitize_text_field(isset($_POST['storekit_first']) ? wp_unslash($_POST['storekit_first']) : '');
         $last  = sanitize_text_field(isset($_POST['storekit_last']) ? wp_unslash($_POST['storekit_last']) : '');
-        $email = sanitize_email(isset($_POST['storekit_email']) ? wp_unslash($_POST['storekit_email']) : '');
+        $email = strtolower(sanitize_email(isset($_POST['storekit_email']) ? wp_unslash($_POST['storekit_email']) : ''));
         $phone = preg_replace('/[^0-9]/', '', isset($_POST['storekit_phone']) ? $_POST['storekit_phone'] : '');
         $pass  = isset($_POST['storekit_pass']) ? (string) $_POST['storekit_pass'] : '';
         $code  = preg_replace('/[^0-9]/', '', isset($_POST['storekit_code']) ? $_POST['storekit_code'] : '');
@@ -89,6 +95,7 @@ function storekit_handle_auth_posts() {
         if (!is_email($email)) { storekit_redirect_with(array('storekit_err' => 'bad_email')); }
         if (!preg_match('/^09[0-9]{9}$/', $phone)) { storekit_redirect_with(array('storekit_err' => 'bad_phone')); }
         if (strlen($pass) < 8) { storekit_redirect_with(array('storekit_err' => 'short_pass')); }
+        storekit_auth_trace('register_check', $email);
         if (email_exists($email)) { storekit_redirect_with(array('storekit_err' => 'email_exists')); }
         if ($code === '') { storekit_redirect_with(array('storekit_err' => 'otp_missing')); }
 
@@ -96,8 +103,16 @@ function storekit_handle_auth_posts() {
         if (!$stored || empty($stored['code'])) { storekit_redirect_with(array('storekit_err' => 'otp_expired')); }
         if (!hash_equals((string) $stored['code'], $code)) { storekit_redirect_with(array('storekit_err' => 'otp_wrong')); }
 
+        storekit_auth_trace('register_submit', $email);
         $user_id = wp_create_user($email, $pass, $email);
-        if (is_wp_error($user_id)) { storekit_redirect_with(array('storekit_err' => 'email_exists')); }
+        if (is_wp_error($user_id)) {
+            $c_code = $user_id->get_error_code();
+            storekit_auth_trace('create_failed:' . $c_code, $email);
+            if (in_array($c_code, array('existing_user_email', 'existing_user_login'), true) || email_exists($email)) {
+                storekit_redirect_with(array('storekit_err' => 'email_exists'));
+            }
+            storekit_redirect_with(array('storekit_err' => 'signup_failed'));
+        }
         $u = new WP_User($user_id);
         $u->set_role('customer');
         wp_update_user(array('ID' => $user_id, 'first_name' => $first, 'last_name' => $last, 'display_name' => trim($first . ' ' . $last)));
@@ -117,9 +132,12 @@ function storekit_handle_auth_posts() {
 add_action('wp_ajax_nopriv_storekit_send_otp', 'storekit_send_otp');
 add_action('wp_ajax_storekit_send_otp', 'storekit_send_otp');
 function storekit_send_otp() {
-    $email = sanitize_email(isset($_POST['email']) ? wp_unslash($_POST['email']) : '');
+    $email = strtolower(sanitize_email(isset($_POST['email']) ? wp_unslash($_POST['email']) : ''));
     if (!is_email($email)) { wp_send_json_error(array('msg' => 'ایمیل معتبر نیست.')); }
-    if (email_exists($email)) { wp_send_json_error(array('msg' => 'این ایمیل قبلاً ثبت شده است؛ وارد شوید.')); }
+    if (email_exists($email)) {
+        storekit_auth_trace('otp_exists', $email);
+        wp_send_json_error(array('msg' => 'این ایمیل قبلاً ثبت شده است؛ از فرم «ورود» در همین صفحه وارد شوید. اگر رمز را فراموش کرده‌اید از لینک «رمز عبور را فراموش کرده‌اید؟» استفاده کنید.', 'code' => 'email_exists'));
+    }
 
     $key  = 'storekit_otp_' . md5(strtolower($email));
     $prev = get_transient($key);
@@ -133,6 +151,7 @@ function storekit_send_otp() {
     if (!$sent) { wp_send_json_error(array('msg' => 'ارسال ایمیل ناموفق بود؛ دوباره تلاش کنید.')); }
 
     set_transient($key, array('code' => $code, 'at' => time()), 10 * MINUTE_IN_SECONDS);
+    storekit_auth_trace('otp_sent', $email);
     wp_send_json_success(array('msg' => 'کد تأیید به ' . $email . ' ارسال شد. پوشه اسپم را هم ببینید.'));
 }
 
