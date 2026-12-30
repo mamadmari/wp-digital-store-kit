@@ -50,7 +50,11 @@ add_action('template_redirect', function () {
         exit;
     }
     $p = isset($_SERVER['REQUEST_URI']) ? rtrim(strtok($_SERVER['REQUEST_URI'], '?'), '/') : '';
-    if ($p === '/wallet') {
+    $home_path = (string) wp_parse_url(home_url('/'), PHP_URL_PATH);
+    $home_path = rtrim($home_path, '/');
+    $rel = ($home_path !== '' && strpos($p, $home_path) === 0) ? substr($p, strlen($home_path)) : $p;
+    // فقط وقتی صفحه‌ای با نامک wallet وجود ندارد؛ وگرنه خود برگه باز می‌شود.
+    if (rtrim($rel, '/') === '/wallet' && !get_page_by_path('wallet')) {
         wp_safe_redirect(home_url('/my-account/my-wallet/'), 301);
         exit;
     }

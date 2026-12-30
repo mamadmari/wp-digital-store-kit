@@ -376,6 +376,8 @@ function storekit_render_guide_tab() {
 
     <?php storekit_render_update_status(); ?>
 
+    <?php storekit_render_links_status(); ?>
+
     <h2 class="title">راهنمای راه‌اندازی (به ترتیب)</h2>
     <ol style="max-width:900px;line-height:2">
         <li><b>افزونه‌ها و قالب:</b> به برگهٔ «راه‌اندازی سریع» بروید و دکمهٔ «اجرای همهٔ مراحل» را بزنید. اگر هاست اجازهٔ نصب نداد، این چهار مورد را دستی نصب کنید: <code>WooCommerce</code>، <code>Blocksy</code> (قالب) + پوشهٔ <code>storekit-blocksy</code> در <code>wp-content/themes</code>، <code>woo-wallet</code> و <code>WP Mail SMTP</code>.</li>
@@ -524,10 +526,44 @@ add_action('admin_init', function () {
 
     update_option('storekit_autosetup', 'done', false);
     update_option('storekit_autosetup_done', '1', false);
+    update_option('storekit_menu_rev', 2, false);
     storekit_admin_notice(array('type' => 'success', 'lines' => $lines));
     wp_safe_redirect(storekit_admin_url('setup'));
     exit;
 });
+
+/**
+ * تعمیر یک‌بارهٔ منو و قواعد پیوند یکتا پس از ارتقا به ۲.۳.۱.
+ *
+ * در نصب‌های قبلی آیتم‌های منو با نشانی ثابت ساخته می‌شدند؛ اگر پیوند یکتا
+ * بعداً عوض می‌شد یا قواعد بازنویسی کهنه می‌ماند، لینک‌های هدر (مثلاً «فروشگاه»)
+ * به صفحهٔ اشتباه می‌رفتند یا ۴۰۴ می‌دادند. این‌جا یک‌بار منو با آیتم‌های «برگه»
+ * بازساخته و قواعد بازنویسی تازه می‌شود.
+ */
+add_action('admin_init', function () {
+    if (!current_user_can('manage_options') || wp_doing_ajax()) {
+        return;
+    }
+    if ((int) get_option('storekit_menu_rev', 0) >= 2) {
+        return;
+    }
+    if ('pending' === get_option('storekit_autosetup')) {
+        return;
+    }
+    update_option('storekit_menu_rev', 2, false);
+    if (!wp_get_nav_menu_object('منوی اصلی استورکیت')) {
+        return;
+    }
+    $ids = array();
+    foreach (array('shop', 'blog', 'faq', 'about') as $slug) {
+        $page = get_page_by_path($slug, OBJECT, 'page');
+        if ($page) {
+            $ids[ $slug ] = (int) $page->ID;
+        }
+    }
+    storekit_install_menu($ids);
+    flush_rewrite_rules(false);
+}, 30);
 
 /**
  * هدایت به داشبورد استورکیت در اولین ورود به پیشخوان بعد از فعال‌سازی.
@@ -546,6 +582,56 @@ add_action('admin_init', function () {
     wp_safe_redirect(storekit_admin_url('setup'));
     exit;
 });
+
+/**
+ * کارت «پیوندهای منو» در برگهٔ راهنما — برای عیب‌یابی لینک‌های هدر.
+ */
+function storekit_render_links_status() {
+    $menu    = wp_get_nav_menu_object('منوی اصلی استورکیت');
+    $items   = $menu ? wp_get_nav_menu_items($menu->term_id) : array();
+    $perm    = (string) get_option('permalink_structure');
+    $rules   = get_option('rewrite_rules');
+    $shop_id = class_exists('WooCommerce') ? (int) wc_get_page_id('shop') : 0;
+    ?>
+    <h2 class="title">پیوندهای منو (عیب‌یابی لینک‌های هدر)</h2>
+    <div class="card" style="padding:14px 16px;max-width:900px">
+        <p style="margin:0 0 8px">
+            پیوند یکتا: <code><?php echo $perm !== '' ? esc_html($perm) : 'ساده (پیشنهادی نیست)'; ?></code>
+            · قواعد بازنویسی: <?php echo (!empty($rules) ? 'موجود ✓' : 'خالی ✗'); ?>
+            · صفحهٔ فروشگاه ووکامرس: <?php echo $shop_id > 0 ? '<code>#' . (int) $shop_id . '</code> (' . esc_html(get_permalink($shop_id)) . ')' : 'تعیین نشده ✗'; ?>
+        </p>
+        <?php if (!$items) : ?>
+            <p style="margin:0">منوی «منوی اصلی استورکیت» هنوز ساخته نشده؛ از برگهٔ «راه‌اندازی سریع» دکمهٔ «نصب همه‌چیز» را بزنید.</p>
+        <?php else : ?>
+            <table class="widefat striped" style="max-width:100%">
+                <thead>
+                    <tr><th>عنوان</th><th>نوع</th><th>نشانی</th><th>نتیجه</th></tr>
+                </thead>
+                <tbody>
+                <?php foreach ($items as $it) : ?>
+                    <?php
+                    $url  = (string) $it->url;
+                    $path = (string) wp_parse_url($url, PHP_URL_PATH);
+                    $ok   = ($path === '/' || $path === '');
+                    if (!$ok) {
+                        $pid = url_to_postid($url);
+                        $ok  = ($pid > 0);
+                    }
+                    ?>
+                    <tr>
+                        <td><?php echo esc_html($it->title); ?></td>
+                        <td><code><?php echo esc_html($it->type . ($it->object ? '/' . $it->object : '')); ?></code></td>
+                        <td style="word-break:break-all"><code><?php echo esc_html($url); ?></code></td>
+                        <td><?php echo $ok ? '<span style="color:#0a7c2f;font-weight:700">باز می‌شود ✓</span>' : '<span style="color:#b32d2e;font-weight:700">پیدا نشد ✗</span>'; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p class="description" style="margin-top:8px">اگر لینکی «پیدا نشد» بود یا نوعش <code>custom</code> است (نه <code>post_type/page</code>)، در برگهٔ «راه‌اندازی سریع» دکمهٔ «اجرا: منوی اصلی» را بزنید تا آیتم‌ها به‌صورت برگه ساخته شوند.</p>
+        <?php endif; ?>
+    </div>
+    <?php
+}
 
 /**
  * وضعیت به‌روزرسانی خودکار در برگهٔ «راهنما».

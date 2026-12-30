@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_BLOCKSY_VERSION', '2.3.0');
+define('STOREKIT_BLOCKSY_VERSION', '2.3.1');
 
 /**
  * پشتیبانی‌های قالب.
@@ -46,13 +46,13 @@ function storekit_blocksy_assets() {
 add_action('wp_enqueue_scripts', 'storekit_blocksy_assets', 30);
 
 /**
- * شبکهٔ محصولات: ۴ ستون و ۲۴ محصول در صفحه.
+ * شبکهٔ محصولات از تنظیمات داشبورد استورکیت خوانده می‌شود (پیش‌فرض: ۴ ستون، ۲۴ محصول در صفحه).
  */
 add_filter('loop_shop_columns', function () {
-    return 4;
-});
+    return function_exists('storekit_opt') ? max(2, min(6, (int) storekit_opt('shop_cols', '4'))) : 4;
+}, 20);
 add_filter('loop_shop_per_page', function () {
-    return 24;
+    return function_exists('storekit_opt') ? max(6, min(60, (int) storekit_opt('shop_per_page', '24'))) : 24;
 }, 20);
 
 /**

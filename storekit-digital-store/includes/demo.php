@@ -149,24 +149,28 @@ function storekit_install_menu($ids = array()) {
         }
     }
 
-    $shop = !empty($ids['shop']) ? get_permalink($ids['shop']) : home_url('/shop/');
-    $blog = !empty($ids['blog']) ? get_permalink($ids['blog']) : home_url('/blog/');
-    $faq  = !empty($ids['faq']) ? get_permalink($ids['faq']) : home_url('/faq/');
-    $about = !empty($ids['about']) ? get_permalink($ids['about']) : home_url('/about/');
-
     $items = array(
-        array('title' => 'خانه', 'url' => home_url('/')),
-        array('title' => 'فروشگاه', 'url' => $shop),
-        array('title' => 'وبلاگ', 'url' => $blog),
-        array('title' => 'سوالات متداول', 'url' => $faq),
-        array('title' => 'درباره ما', 'url' => $about),
+        array('title' => 'خانه', 'page' => 0, 'url' => home_url('/')),
+        array('title' => 'فروشگاه', 'page' => isset($ids['shop']) ? (int) $ids['shop'] : 0, 'url' => home_url('/shop/')),
+        array('title' => 'وبلاگ', 'page' => isset($ids['blog']) ? (int) $ids['blog'] : 0, 'url' => home_url('/blog/')),
+        array('title' => 'سوالات متداول', 'page' => isset($ids['faq']) ? (int) $ids['faq'] : 0, 'url' => home_url('/faq/')),
+        array('title' => 'درباره ما', 'page' => isset($ids['about']) ? (int) $ids['about'] : 0, 'url' => home_url('/about/')),
     );
     foreach ($items as $item) {
-        wp_update_nav_menu_item($menu_id, 0, array(
+        $args = array(
             'menu-item-title'  => $item['title'],
             'menu-item-url'    => $item['url'],
             'menu-item-status' => 'publish',
-        ));
+        );
+        if (!empty($item['page'])) {
+            // آیتم از نوع «برگه» تا نشانی همیشه از خود وردپرس خوانده شود؛
+            // لینک ثابتِ ذخیره‌شده بعد از تغییر پیوند یکتا یا نامک خراب می‌شود.
+            $args['menu-item-type']      = 'post_type';
+            $args['menu-item-object']    = 'page';
+            $args['menu-item-object-id'] = (int) $item['page'];
+            $args['menu-item-url']       = get_permalink((int) $item['page']);
+        }
+        wp_update_nav_menu_item($menu_id, 0, $args);
     }
 
     $locations = get_theme_mod('nav_menu_locations', array());
@@ -431,8 +435,15 @@ function storekit_install_required() {
 function storekit_apply_site_settings() {
     $log = array();
 
-    if (get_option('permalink_structure') === '' || !get_option('permalink_structure')) {
-        update_option('permalink_structure', '/%postname%/');
+    if (!get_option('permalink_structure')) {
+        global $wp_rewrite;
+        if (is_object($wp_rewrite)) {
+            // set_permalink_structure both writes the option and rebuilds rewrite rules for the new structure.
+            $wp_rewrite->set_permalink_structure('/%postname%/');
+            $wp_rewrite->flush_rules(false);
+        } else {
+            update_option('permalink_structure', '/%postname%/');
+        }
         $log[] = 'پیوند یکتا روی «نام نوشته» تنظیم شد.';
     }
 
