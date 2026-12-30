@@ -7,7 +7,7 @@
 function storekit_update_sources() {
     return array(
         'mirror' => 'https://bathmanai.ir/storekit/update.json',
-        'github' => 'https://api.github.com/repos/' . STOREKIT_REPO . '/releases/latest',
+        'github' => (defined('STOREKIT_REPO') && STOREKIT_REPO) ? 'https://api.github.com/repos/' . STOREKIT_REPO . '/releases/latest' : '',
     );
 }
 
@@ -28,7 +28,7 @@ function storekit_latest_release() {
     $header = array('User-Agent' => 'StoreKit/' . STOREKIT_VERSION);
 
     // ۱) آینهٔ استاتیک روی bathmanai.ir
-    $res = wp_remote_get($src['mirror'], array('timeout' => 8, 'headers' => $header));
+    $res = !empty($src['mirror']) ? wp_remote_get($src['mirror'], array('timeout' => 8, 'headers' => $header)) : new WP_Error('storekit_no_source', 'no source');
     if (!is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res)) {
         $j = json_decode(wp_remote_retrieve_body($res), true);
         if (is_array($j) && !empty($j['version'])) {
@@ -42,7 +42,7 @@ function storekit_latest_release() {
     }
 
     // ۲) گیت‌هاب (اگر آینه در دسترس نبود)
-    if (empty($out['version'])) {
+    if (empty($out['version']) && !empty($src['github'])) {
         $res = wp_remote_get(
             $src['github'],
             array(

@@ -4,7 +4,7 @@ Tags: woocommerce, digital-downloads, rtl, persian, wallet
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 2.3.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 

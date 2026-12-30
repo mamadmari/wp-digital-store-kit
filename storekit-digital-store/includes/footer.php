@@ -97,7 +97,7 @@ function storekit_render_footer() {
         . '<li><a href="' . esc_url(home_url('/my-account/orders/')) . '">سفارش‌های من</a></li>'
         . '<li><a href="' . esc_url(home_url('/my-account/tickets/')) . '">تیکت پشتیبانی</a></li>'
         . '<li><a href="' . esc_url(home_url('/my-account/my-wallet/')) . '">کیف پول</a></li>'
-        . '<li><a href="' . esc_url(wc_get_cart_url()) . '">سبد خرید</a></li>'
+        . '<li><a href="' . esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')) . '">سبد خرید</a></li>'
         . '</ul></div>'
         . '<div class="sk-foot-col"><h4>ارتباط با ما</h4><ul>'
         . '<li><a href="mailto:' . esc_attr($mail) . '">' . esc_html($mail) . '</a></li>'
