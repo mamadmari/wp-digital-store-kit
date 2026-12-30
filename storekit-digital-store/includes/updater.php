@@ -1,77 +1,105 @@
 <?php
 /**
- * StoreKit — به‌روزرسانی خودکار پلاگین و قالب فرزند از Releaseهای گیت‌هاب.
- *
- * با این ماژول، وردپرس خودش در صفحهٔ «افزونه‌ها» و «پوسته‌ها» نسخهٔ تازه را نشان
- * می‌دهد و با یک کلیک «اکنون به‌روزرسانی کن» نصب می‌کند؛ نیازی به آپلود دستی نیست.
- *
- * @package StoreKit
- */
-
-if (!defined('ABSPATH')) {
-    exit;
-}
-
-if (!defined('STOREKIT_REPO')) {
-    define('STOREKIT_REPO', 'mamadmari/wp-digital-store-kit');
-}
-
-/**
- * آخرین Release گیت‌هاب (۶ ساعت کش می‌شود).
+ * نشانی‌های منبع به‌روزرسانی: اول آینهٔ bathmanai.ir (سریع، بدون محدودیت) و بعد گیت‌هاب.
  *
  * @return array
  */
-function storekit_github_release() {
-    $key    = 'storekit_gh_release';
+function storekit_update_sources() {
+    return array(
+        'mirror' => 'https://bathmanai.ir/storekit/update.json',
+        'github' => 'https://api.github.com/repos/' . STOREKIT_REPO . '/releases/latest',
+    );
+}
+
+/**
+ * اطلاعات آخرین نسخه (۳ ساعت کش می‌شود).
+ *
+ * @return array
+ */
+function storekit_latest_release() {
+    $key    = 'storekit_upd_info';
     $cached = get_site_transient($key);
     if (is_array($cached)) {
         return $cached;
     }
 
-    $out = array('version' => '', 'url' => '', 'notes' => '', 'plugin' => '', 'theme' => '', 'published' => '');
-    $res = wp_remote_get(
-        'https://api.github.com/repos/' . STOREKIT_REPO . '/releases/latest',
-        array(
-            'timeout' => 12,
-            'headers' => array(
-                'Accept'     => 'application/vnd.github+json',
-                'User-Agent' => 'StoreKit/' . STOREKIT_VERSION,
-            ),
-        )
-    );
+    $out    = array('version' => '', 'url' => '', 'notes' => '', 'plugin' => '', 'theme' => '', 'source' => '');
+    $src    = storekit_update_sources();
+    $header = array('User-Agent' => 'StoreKit/' . STOREKIT_VERSION);
 
-    if (is_wp_error($res) || 200 !== (int) wp_remote_retrieve_response_code($res)) {
-        set_site_transient($key, array('error' => 1), 30 * MINUTE_IN_SECONDS);
-        return array('error' => 1);
+    // ۱) آینهٔ استاتیک روی bathmanai.ir
+    $res = wp_remote_get($src['mirror'], array('timeout' => 8, 'headers' => $header));
+    if (!is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res)) {
+        $j = json_decode(wp_remote_retrieve_body($res), true);
+        if (is_array($j) && !empty($j['version'])) {
+            $out['version'] = ltrim((string) $j['version'], 'v');
+            $out['url']     = isset($j['url']) ? (string) $j['url'] : '';
+            $out['notes']   = isset($j['notes']) ? (string) $j['notes'] : '';
+            $out['plugin']  = isset($j['plugin']) ? (string) $j['plugin'] : '';
+            $out['theme']   = isset($j['theme']) ? (string) $j['theme'] : '';
+            $out['source']  = 'mirror';
+        }
     }
 
-    $j = json_decode(wp_remote_retrieve_body($res), true);
-    if (is_array($j)) {
-        $out['version']   = ltrim((string) ($j['tag_name'] ?? ''), 'v');
-        $out['url']       = (string) ($j['html_url'] ?? '');
-        $out['notes']     = (string) ($j['body'] ?? '');
-        $out['published'] = (string) ($j['published_at'] ?? '');
-        foreach ((array) ($j['assets'] ?? array()) as $asset) {
-            $name = (string) ($asset['name'] ?? '');
-            $link = (string) ($asset['browser_download_url'] ?? '');
-            if ('.zip' !== substr($name, -4)) {
-                continue;
-            }
-            if (0 === strpos($name, 'storekit-digital-store-')) {
-                $out['plugin'] = $link;
-            } elseif (0 === strpos($name, 'storekit-blocksy-')) {
-                $out['theme'] = $link;
+    // ۲) گیت‌هاب (اگر آینه در دسترس نبود)
+    if (empty($out['version'])) {
+        $res = wp_remote_get(
+            $src['github'],
+            array(
+                'timeout' => 12,
+                'headers' => array_merge($header, array('Accept' => 'application/vnd.github+json')),
+            )
+        );
+        if (!is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res)) {
+            $j = json_decode(wp_remote_retrieve_body($res), true);
+            if (is_array($j)) {
+                $out['version'] = ltrim((string) ($j['tag_name'] ?? ''), 'v');
+                $out['url']     = (string) ($j['html_url'] ?? '');
+                $out['notes']   = (string) ($j['body'] ?? '');
+                $out['source']  = 'github';
+                foreach ((array) ($j['assets'] ?? array()) as $asset) {
+                    $name = (string) ($asset['name'] ?? '');
+                    $link = (string) ($asset['browser_download_url'] ?? '');
+                    if ('.zip' !== substr($name, -4)) {
+                        continue;
+                    }
+                    if (0 === strpos($name, 'storekit-digital-store-')) {
+                        $out['plugin'] = $link;
+                    } elseif (0 === strpos($name, 'storekit-blocksy-')) {
+                        $out['theme'] = $link;
+                    }
+                }
             }
         }
     }
 
-    set_site_transient($key, $out, 6 * HOUR_IN_SECONDS);
+    if (empty($out['version'])) {
+        set_site_transient($key, array('error' => 1), 20 * MINUTE_IN_SECONDS);
+        return array('error' => 1);
+    }
+
+    set_site_transient($key, $out, 3 * HOUR_IN_SECONDS);
     return $out;
 }
 
 /**
- * افزودن نسخهٔ تازهٔ پلاگین به فهرست به‌روزرسانی‌های وردپرس.
+ * سازگاری با نام قدیمی تابع.
+ *
+ * @return array
  */
+function storekit_github_release() {
+    return storekit_latest_release();
+}
+
+/**
+ * پاک‌کردن کش به‌روزرسانی وقتی کاربر «بررسی دوباره» را می‌زند.
+ */
+add_action('admin_init', function () {
+    if (isset($_GET['force-check']) || isset($_GET['storekit-recheck'])) {
+        delete_site_transient('storekit_upd_info');
+        delete_site_transient('storekit_gh_release');
+    }
+});
 add_filter('pre_set_site_transient_update_plugins', function ($transient) {
     if (!is_object($transient) || empty($transient->checked)) {
         return $transient;

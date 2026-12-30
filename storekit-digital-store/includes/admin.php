@@ -314,6 +314,8 @@ function storekit_render_guide_tab() {
         </tbody>
     </table>
 
+    <?php storekit_render_update_status(); ?>
+
     <h2 class="title">راهنمای راه‌اندازی (به ترتیب)</h2>
     <ol style="max-width:900px;line-height:2">
         <li><b>افزونه‌ها و قالب:</b> به برگهٔ «راه‌اندازی سریع» بروید و دکمهٔ «اجرای همهٔ مراحل» را بزنید. اگر هاست اجازهٔ نصب نداد، این چهار مورد را دستی نصب کنید: <code>WooCommerce</code>، <code>Blocksy</code> (قالب) + پوشهٔ <code>storekit-blocksy</code> در <code>wp-content/themes</code>، <code>woo-wallet</code> و <code>WP Mail SMTP</code>.</li>
@@ -484,3 +486,31 @@ add_action('admin_init', function () {
     wp_safe_redirect(storekit_admin_url('setup'));
     exit;
 });
+
+/**
+ * وضعیت به‌روزرسانی خودکار در برگهٔ «راهنما».
+ */
+function storekit_render_update_status() {
+    $cur = STOREKIT_VERSION;
+    $rel = function_exists('storekit_latest_release') ? storekit_latest_release() : array();
+    $new = !empty($rel['version']) ? (string) $rel['version'] : '';
+    $has = ($new && version_compare($new, $cur, '>'));
+    ?>
+    <h2 class="title">به‌روزرسانی خودکار</h2>
+    <div class="card" style="padding:14px 16px;max-width:820px">
+        <p style="margin:0 0 8px">
+            نسخهٔ نصب‌شده: <b><?php echo esc_html($cur); ?></b>
+            <?php if ($has) : ?>
+                — نسخهٔ تازه: <b style="color:#b32d2e"><?php echo esc_html($new); ?></b>
+                <a class="button button-primary" href="<?php echo esc_url(admin_url('update-core.php')); ?>">رفتن به صفحهٔ به‌روزرسانی‌ها</a>
+            <?php elseif ($new) : ?>
+                — آخرین نسخه: <b><?php echo esc_html($new); ?></b> (به‌روز هستید ✓)
+            <?php else : ?>
+                — الان نتوانستیم نسخهٔ تازه را بگیریم؛ کمی بعد دوباره بررسی کنید.
+            <?php endif; ?>
+        </p>
+        <p style="margin:0"><a class="button" href="<?php echo esc_url(admin_url('update-core.php?force-check=1')); ?>">بررسی دوبارهٔ به‌روزرسانی‌ها</a></p>
+        <p class="description" style="margin-top:8px">منبع به‌روزرسانی: آینهٔ bathmanai.ir و در صورت در دسترس نبودن، Releaseهای گیت‌هاب. پلاگین را از «افزونه‌ها» و قالب فرزند را از «پوسته‌ها» با یک کلیک می‌توانید به‌روز کنید.</p>
+    </div>
+    <?php
+}
