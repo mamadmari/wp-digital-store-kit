@@ -350,7 +350,7 @@ function storekit_demo_attach_image($file) {
 }
 
 /**
- * نصب و فعال‌سازی افزونه‌های لازم از مخزن رسمی وردپرس + قالب بلوکسی.
+ * نصب و فعال‌سازی افزونه‌ها و قالب‌های لازم (از مخزن رسمی وردپرس + بستهٔ قالب فرزند همراه پلاگین).
  *
  * @return array پیام‌ها.
  */
@@ -358,6 +358,7 @@ function storekit_install_required() {
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/misc.php';
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    require_once ABSPATH . 'wp-admin/includes/theme.php';
     require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
     $log  = array();
@@ -385,21 +386,76 @@ function storekit_install_required() {
         $log[]     = $slug . (is_wp_error($activated) ? ': ' . $activated->get_error_message() : ': نصب و فعال شد');
     }
 
+    wp_clean_themes_cache();
     if (!file_exists(get_theme_root() . '/blocksy/style.css')) {
         $upgrader = new Theme_Upgrader($skin);
         $result   = $upgrader->install('https://downloads.wordpress.org/theme/blocksy.latest-stable.zip');
-        $log[]    = 'blocksy: ' . (is_wp_error($result) ? $result->get_error_message() : 'نصب شد');
+        $log[]    = 'blocksy (قالب پایه): ' . (is_wp_error($result) ? $result->get_error_message() : 'نصب شد');
+        wp_clean_themes_cache();
     } else {
-        $log[] = 'blocksy: موجود است';
+        $log[] = 'blocksy (قالب پایه): موجود است';
     }
 
-    $child = 'storekit-blocksy';
-    if (file_exists(get_theme_root() . '/' . $child . '/style.css')) {
-        switch_theme($child);
-        $log[] = 'قالب فرزند استورکیت فعال شد.';
+    // قالب فرزند: اگر در پوشهٔ قالب‌ها نیست، از بستهٔ همراه پلاگین نصب می‌شود.
+    if (!file_exists(get_theme_root() . '/storekit-blocksy/style.css')) {
+        $bundle = STOREKIT_PATH . 'assets/theme/storekit-blocksy.zip';
+        if (file_exists($bundle)) {
+            $upgrader = new Theme_Upgrader($skin);
+            $result   = $upgrader->install($bundle);
+            $log[]    = 'قالب فرزند storekit-blocksy: ' . (is_wp_error($result) ? $result->get_error_message() : 'نصب شد');
+            wp_clean_themes_cache();
+        } else {
+            $log[] = 'قالب فرزند storekit-blocksy: بستهٔ نصب همراه پلاگین پیدا نشد.';
+        }
     } else {
-        $log[] = 'قالب فرزند storekit-blocksy پیدا نشد؛ پوشهٔ آن را در wp-content/themes کپی کنید.';
+        $log[] = 'قالب فرزند storekit-blocksy: موجود است';
     }
 
+    $child  = wp_get_theme('storekit-blocksy');
+    $parent = wp_get_theme('blocksy');
+    if ($child->exists() && $parent->exists()) {
+        switch_theme('storekit-blocksy');
+        $log[] = 'قالب storekit-blocksy فعال شد.';
+    } else {
+        $log[] = 'فعال‌سازی قالب فرزند ممکن نشد؛ نصب Blocksy را بررسی کنید.';
+    }
+
+    return array_merge($log, storekit_apply_site_settings());
+}
+
+/**
+ * تنظیمات پایهٔ سایت و ووکامرس برای فروشگاه محصولات دیجیتال.
+ *
+ * @return array پیام‌ها.
+ */
+function storekit_apply_site_settings() {
+    $log = array();
+
+    if (get_option('permalink_structure') === '' || !get_option('permalink_structure')) {
+        update_option('permalink_structure', '/%postname%/');
+        $log[] = 'پیوند یکتا روی «نام نوشته» تنظیم شد.';
+    }
+
+    $opts = array(
+        'woocommerce_currency'              => 'IRT',
+        'woocommerce_currency_pos'          => 'right_space',
+        'woocommerce_price_num_decimals'    => '0',
+        'woocommerce_price_thousand_sep'    => ',',
+        'woocommerce_price_decimal_sep'     => '.',
+        'woocommerce_calc_taxes'            => 'no',
+        'woocommerce_enable_guest_checkout' => 'no',
+        'woocommerce_ship_to_countries'     => 'disabled',
+        'woocommerce_enable_shipping_calc'  => 'no',
+        'woocommerce_coming_soon'           => 'no',
+        'woocommerce_store_pages_only'      => 'no',
+        'woocommerce_task_list_hidden'      => 'yes',
+    );
+    foreach ($opts as $key => $value) {
+        update_option($key, $value);
+    }
+    update_option('woocommerce_onboarding_profile', array('skipped' => true, 'completed' => true));
+    $log[] = 'تنظیمات ووکامرس اعمال شد: تومان، بدون مالیات و ارسال، خرید فقط با حساب کاربری، حالت «به‌زودی» خاموش.';
+
+    flush_rewrite_rules();
     return $log;
 }

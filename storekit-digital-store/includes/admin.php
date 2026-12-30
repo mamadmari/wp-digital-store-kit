@@ -42,7 +42,7 @@ function storekit_admin_notice($set = null) {
  * اجرای ابزارهای راه‌اندازی (نصب افزونه‌ها، صفحات، منو، محصولات نمونه).
  */
 add_action('admin_post_storekit_tool', function () {
-    if (!current_user_can('manage_woocommerce')) {
+    if (!current_user_can('manage_options')) {
         wp_die('دسترسی لازم را ندارید.');
     }
     check_admin_referer('storekit_tool');
@@ -75,7 +75,7 @@ add_action('admin_post_storekit_tool', function () {
  * خروجی داشبورد استورکیت.
  */
 function storekit_render_admin() {
-    if (!current_user_can('manage_woocommerce')) {
+    if (!current_user_can('manage_options')) {
         return;
     }
     $tab  = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'brand';
@@ -254,13 +254,14 @@ function storekit_render_setup_tab() {
         'products' => array('محصولات نمونه', '۱۰ دسته و ۱۴ محصول نمایشی با توضیح و تصویر شاخص می‌سازد تا فروشگاه شکل واقعی بگیرد.'),
     );
     ?>
+    <?php storekit_render_requirements_table(); ?>
     <p>هر ابزار را جداگانه اجرا کنید یا با یک کلیک همهٔ مراحل را به ترتیب انجام دهید.</p>
 
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:14px 0 22px">
         <input type="hidden" name="action" value="storekit_tool">
         <input type="hidden" name="tool" value="all">
         <?php wp_nonce_field('storekit_tool'); ?>
-        <button type="submit" class="button button-primary button-hero">اجرای همهٔ مراحل (نصب افزونه‌ها ← صفحات ← منو ← محصولات)</button>
+        <button type="submit" class="button button-primary button-hero">نصب خودکار همه‌چیز (افزونه‌ها ← قالب ← صفحات ← منو ← محصولات ← تنظیمات ووکامرس)</button>
     </form>
 
     <div class="sk-tools" style="display:grid;gap:12px;max-width:900px">
@@ -340,3 +341,146 @@ function storekit_render_guide_tab() {
     <?php
 }
 
+/**
+ * وضعیت پیش‌نیازها و مراحل راه‌اندازی.
+ *
+ * @return array برچسب => آماده؟
+ */
+function storekit_requirements() {
+    $wc = class_exists('WooCommerce');
+    return array(
+        'افزونهٔ ووکامرس'                 => $wc,
+        'افزونهٔ کیف پول (woo-wallet)'    => function_exists('woo_wallet'),
+        'افزونهٔ WP Mail SMTP'            => defined('WPMS_PLUGIN_VER') || class_exists('WPMailSMTP\\Core'),
+        'قالب پایه Blocksy'               => wp_get_theme('blocksy')->exists(),
+        'قالب فرزند storekit-blocksy'     => ('storekit-blocksy' === get_stylesheet()),
+        'صفحهٔ فروشگاه'                   => $wc && wc_get_page_id('shop') > 0,
+        'صفحهٔ سبد خرید'                  => $wc && wc_get_page_id('cart') > 0,
+        'صفحهٔ تسویه‌حساب'                => $wc && wc_get_page_id('checkout') > 0,
+        'صفحهٔ حساب کاربری'               => $wc && wc_get_page_id('myaccount') > 0,
+        'محصولات نمونه'                   => (int) wp_count_posts('product')->publish > 0,
+        'پیوند یکتا (نام نوشته)'          => (get_option('permalink_structure') !== ''),
+        'لوگوی سایت'                      => (!empty(storekit_opt('logo_url')) || get_theme_mod('custom_logo')),
+    );
+}
+
+/**
+ * آیا همهٔ پیش‌نیازها آماده است؟
+ *
+ * @return bool
+ */
+function storekit_setup_complete() {
+    foreach (storekit_requirements() as $ok) {
+        if (!$ok) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * جدول وضعیت پیش‌نیازها در برگهٔ «راه‌اندازی سریع».
+ */
+function storekit_render_requirements_table() {
+    $items = storekit_requirements();
+    ?>
+    <h2 class="title">وضعیت پیش‌نیازها</h2>
+    <table class="widefat striped" style="max-width:820px;margin-bottom:18px">
+        <tbody>
+        <?php foreach ($items as $label => $ok) : ?>
+            <tr>
+                <td style="width:55%"><?php echo esc_html($label); ?></td>
+                <td><?php echo $ok
+                    ? '<span style="color:#0a7c2f;font-weight:700">آماده ✓</span>'
+                    : '<span style="color:#b32d2e;font-weight:700">انجام نشده ✗</span>'; ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php
+}
+
+/**
+ * بنر راه‌اندازی در همهٔ صفحات پیشخوان تا وقتی همهٔ مراحل انجام نشده.
+ */
+add_action('admin_notices', function () {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if (isset($_GET['page']) && 'storekit-settings' === $_GET['page']) {
+        return;
+    }
+    if (storekit_setup_complete()) {
+        return;
+    }
+    $missing = array();
+    foreach (storekit_requirements() as $label => $ok) {
+        if (!$ok) {
+            $missing[] = $label;
+        }
+    }
+    ?>
+    <div class="notice notice-warning" style="padding:12px 16px">
+        <h2 style="margin:0 0 6px;font-size:15px">استورکیت: راه‌اندازی کامل نشده است</h2>
+        <p>برای رسیدن به فروشگاه کامل (همان چیزی که در پیش‌نمایش می‌بینید) این موارد مانده است: <?php echo esc_html(implode('، ', $missing)); ?></p>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin:4px 8px 10px 0">
+            <input type="hidden" name="action" value="storekit_tool">
+            <input type="hidden" name="tool" value="all">
+            <?php wp_nonce_field('storekit_tool'); ?>
+            <button class="button button-primary button-hero" type="submit">نصب خودکار همه‌چیز (افزونه‌ها ← قالب ← صفحات ← منو ← محصولات)</button>
+        </form>
+        <a class="button" href="<?php echo esc_url(storekit_admin_url('setup')); ?>">باز کردن داشبورد استورکیت</a>
+    </div>
+    <?php
+});
+
+/**
+ * اجرای خودکار راه‌اندازی، یک‌بار بلافاصله بعد از فعال‌سازی پلاگین.
+ */
+add_action('admin_init', function () {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if ('pending' !== get_option('storekit_autosetup')) {
+        return;
+    }
+    if (wp_doing_ajax() || (isset($_POST['action']) && 'storekit_tool' === $_POST['action'])) {
+        return;
+    }
+    update_option('storekit_autosetup', 'running', false);
+
+    $lines   = storekit_install_required();
+    $ids     = storekit_install_pages();
+    $lines[] = sprintf('صفحات ساخته/به‌روزرسانی شد: %d صفحه.', count(array_filter($ids)));
+    $lines[] = storekit_install_menu($ids);
+    if (class_exists('WooCommerce')) {
+        $res     = storekit_import_products();
+        $lines[] = $res['msg'];
+    } else {
+        $lines[] = 'ووکامرس هنوز بارگذاری نشده؛ صفحهٔ «راه‌اندازی سریع» را یک‌بار دیگر اجرا کنید تا محصولات نمونه ساخته شوند.';
+    }
+
+    update_option('storekit_autosetup', 'done', false);
+    update_option('storekit_autosetup_done', '1', false);
+    storekit_admin_notice(array('type' => 'success', 'lines' => $lines));
+    wp_safe_redirect(storekit_admin_url('setup'));
+    exit;
+});
+
+/**
+ * هدایت به داشبورد استورکیت در اولین ورود به پیشخوان بعد از فعال‌سازی.
+ */
+add_action('admin_init', function () {
+    if (!get_transient('storekit_activation_redirect')) {
+        return;
+    }
+    delete_transient('storekit_activation_redirect');
+    if (wp_doing_ajax() || isset($_GET['activate-multi']) || !current_user_can('manage_options')) {
+        return;
+    }
+    if (isset($_GET['page']) && 'storekit-settings' === $_GET['page']) {
+        return;
+    }
+    wp_safe_redirect(storekit_admin_url('setup'));
+    exit;
+});

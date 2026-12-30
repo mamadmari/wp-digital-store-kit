@@ -3,7 +3,7 @@
  * Plugin Name:       StoreKit — Digital Store Kit
  * Plugin URI:        https://bathmanai.ir/storekit/
  * Description:       کیت کامل فروشگاه محصولات دیجیتال روی ووکامرس: حساب کاربری اختصاصی با کد تأیید ایمیل، تسویه‌حساب بدون آدرس، کیف پول، تیکت پشتیبانی، قالب ایمیل برند و اسکین صفحهٔ ورود. همراه با داشبورد مدیریتی (برند، لوگو، رنگ‌ها)، نصب یک‌کلیکی صفحات و محصولات نمونه و راهنمای راه‌اندازی.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Update URI:        https://github.com/mamadmari/wp-digital-store-kit
  * Requires at least: 6.4
  * Requires PHP:      8.0
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_VERSION', '2.1.0');
+define('STOREKIT_VERSION', '2.2.0');
 define('STOREKIT_FILE', __FILE__);
 define('STOREKIT_PATH', plugin_dir_path(__FILE__));
 define('STOREKIT_URL', plugin_dir_url(__FILE__));
@@ -115,14 +115,26 @@ function storekit_support_phone() {
  * ---------------------------------------------------------------------- */
 
 add_action('admin_menu', function () {
-    add_submenu_page(
-        'woocommerce',
-        'StoreKit — تنظیمات کیت',
+    add_menu_page(
+        'StoreKit — فروشگاه دیجیتال',
         'استورکیت',
-        'manage_woocommerce',
+        'manage_options',
         'storekit-settings',
-        'storekit_render_settings'
+        'storekit_render_settings',
+        'dashicons-cart',
+        56
     );
+    // میان‌بُر «ووکامرس ▸ استورکیت» فقط وقتی ووکامرس نصب است.
+    if (class_exists('WooCommerce')) {
+        add_submenu_page(
+            'woocommerce',
+            'StoreKit — تنظیمات کیت',
+            'استورکیت',
+            'manage_options',
+            'storekit-settings',
+            'storekit_render_settings'
+        );
+    }
 });
 
 add_action('admin_init', function () {
@@ -208,7 +220,22 @@ unset($storekit_includes, $storekit_part, $storekit_file);
  * 4) استایل و فونت (بدون نیاز به Custom CSS و بدون مشکل سانیتایزر `>`)
  * ---------------------------------------------------------------------- */
 
+/**
+ * آیا قالب فعال، Blocksy (یا فرزند آن) است؟
+ *
+ * استایل کیت روی مارک‌آپ Blocksy نوشته شده؛ اگر قالب دیگری فعال باشد
+ * بارگذاری نمی‌شود تا سایت شکل نیمه‌خراب نگیرد و پیام راهنما نشان داده می‌شود.
+ *
+ * @return bool
+ */
+function storekit_theme_ready() {
+    return ('blocksy' === get_template());
+}
+
 add_action('wp_enqueue_scripts', function () {
+    if (!storekit_theme_ready()) {
+        return;
+    }
     wp_enqueue_style('storekit', STOREKIT_URL . 'assets/css/storekit.css', array(), STOREKIT_VERSION);
 
     $accent  = storekit_opt('accent', '#6d5efc');
@@ -254,6 +281,13 @@ add_action('update_option_storekit_settings', function ($old, $new) {
             set_theme_mod('custom_logo', $attachment);
         }
     }
+    // نام و شعار سایت وردپرس هم با برند کیت یکی می‌شود.
+    if (!empty($new['brand']) && get_option('blogname') !== $new['brand']) {
+        update_option('blogname', sanitize_text_field($new['brand']));
+    }
+    if (!empty($new['tagline']) && get_option('blogdescription') !== $new['tagline']) {
+        update_option('blogdescription', sanitize_text_field($new['tagline']));
+    }
 }, 10, 2);
 
 /* -------------------------------------------------------------------------
@@ -266,6 +300,11 @@ register_activation_hook(__FILE__, function () {
     }
     if (function_exists('storekit_register_ticket_post_type')) {
         storekit_register_ticket_post_type();
+    }
+    // پس از فعال‌سازی: هدایت به داشبورد استورکیت + اجرای خودکار راه‌اندازی.
+    set_transient('storekit_activation_redirect', 1, 180);
+    if (get_option('storekit_autosetup_done') !== '1') {
+        update_option('storekit_autosetup', 'pending', false);
     }
     flush_rewrite_rules();
 });
