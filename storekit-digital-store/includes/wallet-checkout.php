@@ -88,7 +88,19 @@ add_filter('gettext', function ($t, $text, $domain) {
         'Your wallet balance is low. Please add %s to proceed with this transaction.' => 'موجودی کیف پول شما کافی نیست؛ %s دیگر شارژ کنید و دوباره تلاش کنید.',
         'Wallet payment is not available in this currency. Please choose another currency or payment method.' => 'پرداخت با کیف پول برای این واحد پول فعال نیست؛ روش پرداخت دیگری انتخاب کنید.',
         'Invalid order.' => 'سفارش معتبر نیست.',
+        'Wallet Topup' => 'شارژ کیف پول',
         'Current Balance:' => 'موجودی:',
     );
     return isset($map[$text]) ? $map[$text] : $t;
 }, 20, 3);
+
+/* 4b) نمایش «شارژ کیف پول» به‌جای نام انگلیسی سفارش‌های شارژ کیف پول */
+add_filter('woocommerce_order_item_get_name', function ($name) {
+    return 'Wallet Topup' === trim((string) $name) ? 'شارژ کیف پول' : $name;
+}, 20, 1);
+add_filter('woocommerce_order_item_name', function ($name) {
+    return 'Wallet Topup' === trim((string) $name) ? 'شارژ کیف پول' : $name;
+}, 20, 1);
+add_filter('woocommerce_cart_item_name', function ($name) {
+    return 'Wallet Topup' === trim(wp_strip_all_tags((string) $name)) ? 'شارژ کیف پول' : $name;
+}, 20, 1);
