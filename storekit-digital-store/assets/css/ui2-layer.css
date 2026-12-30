@@ -1,0 +1,173 @@
+/* ============================================================
+   Unified UI layer (v2.4) — fonts, header, wallet, checkout, boxes
+   وزیر برای متن + بی‌نازنین برای تیترها | همه چیز داخل کادر، مرتب و خوانا
+   ============================================================ */
+@font-face{font-family:'B Nazanin';src:url('../fonts/BNazanin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200D,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'B Nazanin';src:url('../fonts/BNazanin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200D,U+FB50-FDFF,U+FE70-FEFF}
+
+/* ---------- 1) پالت تیره (روی هر نسخهٔ کیت، حتی نسخه‌های قدیمی) ---------- */
+:root{
+  --theme-palette-color-1:#6d5efc !important;
+  --theme-palette-color-2:#5341e0 !important;
+  --theme-palette-color-3:#e8eefb !important;
+  --theme-palette-color-4:#17b2c9 !important;
+  --theme-palette-color-5:#24334f !important;
+  --theme-palette-color-6:#0f1a2e !important;
+  --theme-palette-color-7:#0b1220 !important;
+  --theme-palette-color-8:#0f1a2e !important;
+  --un-deep:#0b1220; --un-bg2:#0f1a2e; --un-card:#121c31; --un-card2:#16223a;
+  --un-line:#22304b; --un-line2:#2a3a58; --un-head-line:#1d2a44;
+  --un-text:#e8eefb; --un-text2:#c3d2e6; --un-muted:#9db0cc; --un-bright:#f1f5ff;
+  --un-accent:#6d5efc; --un-accent2:#8b7bff; --un-link:#a9b8ff;
+  --un-ok:#22c55e; --un-warn:#f59e0b; --un-err:#ef4444;
+  --un-r:18px; --un-r-sm:12px;
+}
+
+/* ---------- 2) هدر تیره روی همهٔ نسخه‌ها (رفع هدر سفید) ---------- */
+#header{background:var(--sk-header-bg,#0a1322) !important;box-shadow:0 1px 0 #1b2842 !important}
+#header [data-row],#header .ct-header-row{background-color:var(--sk-header-bg,#0a1322) !important;background-image:none !important}
+#header .site-title,#header .site-title a,#header .ct-header-text,#header .menu li a,#header .ct-header a,#header .ct-header-cart .ct-label{color:var(--un-text) !important}
+#header .menu li a:hover,#header .ct-header a:hover,#header .menu li.current-menu-item > a{color:var(--un-link) !important}
+
+/* ---------- 3) فونت‌ها: بی‌نازنین برای تیترها، وزیر برای متن ---------- */
+h1,h2,h3,h4,.page-title,.entry-title,.ct-section-heading,
+.sk-hero h1,.sk-sec-head h2,.sk-card h2,.sk-card h3,
+.woo-wallet-header h2,.woo-wallet-section-title,.ww-txn-title,
+.woocommerce-MyAccount-content h2,.woocommerce-MyAccount-content h3,
+.woocommerce-checkout h3,#order_review_heading,.woocommerce-order h2,
+.woocommerce-billing-fields h3,.woocommerce-additional-fields h3{
+  font-family:'B Nazanin','Vazirmatn',Tahoma,sans-serif !important;
+  font-weight:700 !important;letter-spacing:0 !important;line-height:1.55 !important;color:var(--un-bright) !important
+}
+h1,.sk-hero h1{font-size:clamp(1.9rem,3vw,2.7rem) !important}
+h2,.sk-sec-head h2,.woo-wallet-header h2{font-size:clamp(1.4rem,2.2vw,2rem) !important}
+h3,.woocommerce-checkout h3,#order_review_heading,.woo-wallet-section-title{font-size:clamp(1.12rem,1.6vw,1.45rem) !important}
+p,li,.woocommerce-MyAccount-content,.woocommerce-checkout{line-height:1.95}
+
+/* ---------- 4) کیف پول (woo-wallet 1.7): کارت موجودی، تب‌ها، فرم شارژ، جدول‌ها ---------- */
+.woo-wallet-my-wallet-container{display:flex;flex-direction:column;gap:16px;margin:0 0 26px}
+.woo-wallet-header{margin:0}
+.woo-wallet-header h2{margin:0 0 4px !important}
+.woo-wallet-header p,.woo-wallet-header .description{color:var(--un-muted) !important;font-size:13.5px;margin:0}
+.woo-wallet-top-section{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:0 !important}
+.woo-wallet-balance-card{flex:1 1 250px;min-width:230px;background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;border:0 !important;border-radius:var(--un-r) !important;padding:18px 20px !important;color:#fff !important;box-shadow:0 20px 40px -26px #6d5efc;display:flex;flex-direction:column;justify-content:center;gap:2px;margin:0 !important}
+.woo-wallet-balance-card h3{font-family:'Vazirmatn',Tahoma,sans-serif !important;font-weight:600 !important;font-size:12.5px !important;color:#efeaff !important;margin:0 !important;letter-spacing:.2px}
+.woo-wallet-balance-card .woo-wallet-price,.woo-wallet-balance-card .woocommerce-Price-amount,.woo-wallet-balance-card .woo-wallet-amount{font-family:'B Nazanin','Vazirmatn',sans-serif !important;font-size:1.85rem !important;font-weight:700 !important;color:#fff !important;line-height:1.4 !important}
+.woo-wallet-nav-tabs{flex:1 1 340px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;padding:12px !important;margin:0 !important}
+.woo-wallet-nav-tabs .woo-wallet-nav-item-wrapper{display:inline-flex;margin:0 !important}
+.woo-wallet-nav-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px !important;border-radius:var(--un-r-sm) !important;background:var(--un-bg2) !important;border:1px solid var(--un-line) !important;color:var(--un-text2) !important;font-size:13px !important;font-weight:600 !important;text-decoration:none !important;transition:background .2s,color .2s,border-color .2s}
+.woo-wallet-nav-tab:hover{color:#fff !important;border-color:var(--un-line2) !important}
+.woo-wallet-nav-tab.active,.woo-wallet-nav-tab.is-active{background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;border-color:transparent !important;color:#fff !important;box-shadow:0 14px 28px -18px #6d5efc}
+.woo-wallet-nav-tabs .woo-wallet-submenu-toggle,.woo-wallet-nav-tabs .woo-wallet-submenu{display:none !important}
+.woo-wallet-content-area,.woo-wallet-my-wallet-container > .woo-wallet-content{background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;padding:20px 22px !important;color:var(--un-text) !important;margin:0 !important}
+.woo-wallet-form-wrapper{background:transparent !important;border:0 !important;padding:0 !important;margin:0 !important;max-width:none !important}
+.woo-wallet-section-title{margin:0 0 16px !important;padding:0 0 12px !important;border-bottom:1px solid var(--un-head-line) !important}
+.woo-wallet-form-wrapper form{margin:0 !important}
+.woo-wallet-add-amount{display:flex !important;flex-direction:column;gap:10px;max-width:420px;margin:0 auto !important;padding:0 !important}
+.woo-wallet-add-amount label{color:var(--un-text2) !important;font-size:13px !important;font-weight:600 !important;margin:0 !important;text-align:right}
+.woo-wallet-add-amount input[type=number],.woo-wallet-add-amount input[type=text],.woo-wallet-add-amount input[type=email],.woo-wallet-add-amount input[type=tel],
+.woo-wallet-content-area form input[type=text],.woo-wallet-content-area form input[type=number],.woo-wallet-content-area form input[type=email],.woo-wallet-content-area form input[type=tel],.woo-wallet-content-area form input[type=password],.woo-wallet-content-area form select,.woo-wallet-content-area form textarea,
+.woo-wallet-my-wallet-container form input[type=text],.woo-wallet-my-wallet-container form input[type=number],.woo-wallet-my-wallet-container form select{
+  width:100% !important;max-width:100% !important;box-sizing:border-box;background:var(--un-deep) !important;border:1.5px solid var(--un-line2) !important;border-radius:var(--un-r-sm) !important;color:var(--un-bright) !important;padding:12px 14px !important;font-size:15px !important;font-family:'Vazirmatn',Tahoma,sans-serif !important;box-shadow:none !important;height:auto !important;line-height:1.6 !important
+}
+.woo-wallet-add-amount input[type=number]{text-align:center;direction:ltr}
+.woo-wallet-add-amount input:focus,.woo-wallet-content-area form input:focus,.woo-wallet-content-area form select:focus,.woo-wallet-content-area form textarea:focus,.woo-wallet-my-wallet-container form input:focus{outline:0 !important;border-color:var(--un-accent) !important;box-shadow:0 0 0 4px rgba(109,94,252,.18) !important}
+.woo-wallet-add-amount input[type=submit],.woo-add-to-wallet,
+.woo-wallet-content-area form input[type=submit],.woo-wallet-content-area form button[type=submit],.woo-wallet-content-area .button,
+.woo-wallet-my-wallet-container form input[type=submit],.woo-wallet-my-wallet-container form button[type=submit]{
+  width:100% !important;margin-top:6px;background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;color:#fff !important;border:0 !important;border-radius:var(--un-r-sm) !important;padding:13px 18px !important;font-family:'Vazirmatn',Tahoma,sans-serif !important;font-weight:800 !important;font-size:14.5px !important;cursor:pointer;box-shadow:0 16px 30px -20px #6d5efc;text-align:center
+}
+.woo-wallet-content-area form label,.woo-wallet-my-wallet-container form label{color:var(--un-text2) !important;font-size:13px !important;font-weight:600 !important;display:block;margin:0 0 6px !important}
+.woo-wallet-content-area form .form-row,.woo-wallet-my-wallet-container form .form-row{margin:0 0 12px !important;padding:0 !important}
+
+
+/* کارت‌های آماری و فهرست تراکنش‌ها */
+.woo-wallet-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 18px !important}
+.woo-wallet-stat-card{background:var(--un-card2) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r-sm) !important;padding:16px 14px !important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;color:var(--un-text)}
+.woo-wallet-stat-card__value{font-family:'B Nazanin','Vazirmatn',sans-serif !important;font-size:1.55rem !important;font-weight:700 !important;color:var(--un-bright) !important;line-height:1.3}
+.woo-wallet-stat-card__label{font-size:12.5px;color:var(--un-muted) !important}
+.woo-wallet-stat-card__icon{color:var(--un-link);display:inline-flex}
+.woo-wallet-transactions-list{background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;padding:18px 20px !important;margin:0 !important}
+.ww-txn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ww-txn-title{margin:0 !important;font-size:1.15rem !important}
+.ww-txn-meta{color:var(--un-muted);font-size:12px}
+.ww-txn-table{display:block;width:100%}
+.ww-txn-row{display:grid;grid-template-columns:104px minmax(0,1fr) 96px 128px;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--un-head-line);font-size:13px;color:var(--un-text2)}
+.ww-txn-row--head{border-top:0;color:var(--un-muted);font-size:12px}
+.ww-txn-cell{min-width:0;overflow-wrap:anywhere}
+.ww-txn-cell--amount{text-align:left;direction:ltr;font-weight:700;white-space:nowrap}
+.ww-txn-cell--amount.credit{color:var(--un-ok) !important}
+.ww-txn-cell--amount.debit{color:var(--un-err) !important}
+.ww-txn-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#1b2743;border:1px solid var(--un-line2);color:var(--un-text2)}
+.ww-txn-badge--success{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4);color:#86efac}
+.ww-txn-badge--brand,.ww-txn-badge--accent{background:rgba(109,94,252,.18);border-color:rgba(109,94,252,.5);color:#c9c2ff}
+.ww-txn-badge--danger{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.ww-txn-badge--warning{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.4);color:#fcd34d}
+.ww-txn-badge--info,.ww-txn-badge--teal{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.4);color:#7de3f4}
+.ww-txn-empty{color:var(--un-muted);text-align:center;padding:16px 0;margin:0}
+table.woo-wallet-transactions-table{width:100%;background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r-sm) !important;border-collapse:separate;border-spacing:0;overflow:hidden}
+table.woo-wallet-transactions-table th{background:var(--un-card2) !important;color:var(--un-bright) !important;font-size:12.5px;text-align:right;padding:11px 12px !important;border:0 !important;border-bottom:1px solid var(--un-line) !important}
+table.woo-wallet-transactions-table td{padding:11px 12px !important;border:0 !important;border-bottom:1px solid var(--un-head-line) !important;color:var(--un-text2) !important;font-size:13px}
+table.woo-wallet-transactions-table tr:last-child td{border-bottom:0 !important}
+
+
+/* ---------- 5) پرداخت (checkout): دو ستون در کادر، مرتب و خوانا ---------- */
+.woocommerce-checkout .woocommerce{max-width:1140px;margin-inline:auto}
+.woocommerce-checkout form.checkout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"cust head" "cust review";gap:16px 20px;align-items:start;margin:0 0 10px}
+.woocommerce-checkout #customer_details{grid-area:cust;float:none !important;width:auto !important;max-width:none !important;background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;padding:20px 22px !important;box-shadow:none !important;margin:0 !important}
+.woocommerce-checkout #customer_details .col-1,.woocommerce-checkout #customer_details .col-2{float:none !important;width:100% !important;max-width:100% !important;padding:0 !important;margin:0 !important}
+.woocommerce-checkout #customer_details h3{margin:0 0 14px !important;padding:0 0 12px !important;border-bottom:1px solid var(--un-head-line) !important}
+.woocommerce-checkout #order_review_heading{grid-area:head;margin:0 !important;padding:16px 22px 12px;background:var(--un-card);border:1px solid var(--un-line);border-bottom:0;border-radius:var(--un-r) var(--un-r) 0 0;align-self:end}
+.woocommerce-checkout #order_review{grid-area:review;float:none !important;width:auto !important;background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-top:0 !important;border-radius:0 0 var(--un-r) var(--un-r) !important;padding:8px 22px 20px !important;box-shadow:none !important;margin:0 !important}
+.woocommerce-checkout form .form-row{display:flex;flex-direction:column;gap:6px;margin:0 0 12px !important;padding:0 !important}
+.woocommerce-checkout form .form-row label{color:var(--un-text2) !important;font-size:13px !important;font-weight:600 !important;text-align:right;margin:0}
+.woocommerce-checkout form .form-row input.input-text,.woocommerce-checkout form .form-row textarea,.woocommerce-checkout form .form-row select,
+.woocommerce form .form-row input.input-text,.woocommerce form .form-row textarea,.woocommerce form .form-row select{background:var(--un-deep) !important;border:1.5px solid var(--un-line2) !important;border-radius:var(--un-r-sm) !important;color:var(--un-bright) !important;padding:11px 14px !important;font-size:14px !important;box-shadow:none !important;width:100% !important;height:auto !important;min-height:46px}
+.woocommerce form .form-row input.input-text:focus,.woocommerce form .form-row textarea:focus,.woocommerce form .form-row select:focus{outline:0 !important;border-color:var(--un-accent) !important;box-shadow:0 0 0 4px rgba(109,94,252,.18) !important}
+.woocommerce-checkout-review-order-table{width:100%;margin:0 0 14px !important;border:0 !important;border-collapse:collapse;background:transparent !important}
+.woocommerce-checkout-review-order-table th,.woocommerce-checkout-review-order-table td{padding:11px 2px !important;border:0 !important;border-bottom:1px solid var(--un-head-line) !important;text-align:right;color:var(--un-text) !important;font-size:13.5px;vertical-align:middle}
+.woocommerce-checkout-review-order-table th:last-child,.woocommerce-checkout-review-order-table td:last-child{text-align:left;direction:ltr;white-space:nowrap}
+.woocommerce-checkout-review-order-table thead th{color:var(--un-muted) !important;font-size:12px;border-bottom:1px solid var(--un-line) !important}
+.woocommerce-checkout-review-order-table .order-total td,.woocommerce-checkout-review-order-table .order-total th{font-family:'B Nazanin','Vazirmatn',sans-serif !important;font-size:1.2rem !important;color:var(--un-bright) !important;border-bottom:0 !important}
+
+
+.woocommerce-checkout #payment{background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;margin:0 !important}
+.woocommerce-checkout #payment ul.payment_methods{display:flex;flex-direction:column;gap:10px;margin:0 0 14px !important;padding:0 !important;border:0 !important;list-style:none}
+.woocommerce-checkout #payment ul.payment_methods li{background:var(--un-bg2) !important;border:1px solid var(--un-line) !important;border-radius:14px !important;padding:12px 14px !important;list-style:none;margin:0 !important}
+.woocommerce-checkout #payment ul.payment_methods li label{display:flex;align-items:center;gap:8px;color:var(--un-bright) !important;font-weight:700 !important;font-size:13.5px !important;margin:0 !important;cursor:pointer}
+.woocommerce-checkout #payment .payment_box{background:rgba(11,18,32,.6) !important;border:1px solid var(--un-head-line) !important;border-radius:var(--un-r-sm) !important;color:var(--un-text2) !important;font-size:12.5px;line-height:1.9;margin:10px 0 0 !important;padding:10px 12px !important}
+.woocommerce-checkout #payment .payment_box::before{display:none !important}
+.woocommerce-checkout #payment .terms{color:var(--un-text2);font-size:12.5px;line-height:1.9;margin:0 0 12px}
+.woocommerce-checkout #payment .form-row.place-order{padding:0 !important;margin:0 !important}
+.woocommerce-checkout #payment #place_order,.woocommerce #payment #place_order{width:100% !important;margin:0 !important;float:none !important;padding:14px 18px !important;font-size:15px !important;font-weight:800 !important;border-radius:14px !important}
+.woocommerce .woocommerce-message,.woocommerce .woocommerce-info,.woocommerce .woocommerce-error,.woocommerce-checkout .woocommerce-message,.woocommerce-checkout .woocommerce-info,.woocommerce-checkout .woocommerce-error{background:var(--un-card) !important;color:var(--un-text) !important;border:1px solid var(--un-line) !important;border-right:4px solid var(--un-accent) !important;border-radius:14px !important;padding:12px 16px !important;font-size:13px;line-height:1.9;margin:0 0 14px !important;list-style:none}
+.woocommerce .woocommerce-error,.woocommerce-checkout .woocommerce-error{border-right-color:var(--un-err) !important}
+.woocommerce .woocommerce-message{border-right-color:var(--un-ok) !important}
+.woocommerce .woocommerce-info{border-right-color:var(--un-cyan,#22d3ee) !important}
+
+/* ---------- 6) حساب کاربری: منوی کناری و کارت‌ها ---------- */
+.woocommerce-MyAccount-navigation{background:transparent !important;width:100%;float:none}
+.woocommerce-MyAccount-navigation ul{display:flex;flex-direction:column;gap:8px;padding:0 !important;margin:0 !important;list-style:none}
+.woocommerce-MyAccount-navigation ul li{margin:0 !important;padding:0 !important;border:0 !important;list-style:none}
+.woocommerce-MyAccount-navigation ul li a{display:flex;align-items:center;gap:8px;padding:12px 16px !important;border-radius:var(--un-r-sm) !important;background:var(--un-card) !important;border:1px solid var(--un-line) !important;color:var(--un-text2) !important;font-weight:600 !important;font-size:13.5px !important;text-decoration:none !important;transition:background .2s,color .2s}
+.woocommerce-MyAccount-navigation ul li a:hover{color:#fff !important;border-color:var(--un-line2) !important}
+.woocommerce-MyAccount-navigation ul li.is-active a,.woocommerce-MyAccount-navigation ul li a[aria-current]{background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;border-color:transparent !important;color:#fff !important;box-shadow:0 14px 28px -18px #6d5efc}
+.woocommerce-MyAccount-content > h2,.woocommerce-MyAccount-content > h3{margin:0 0 14px !important}
+.woocommerce-MyAccount-content table.shop_table,.woocommerce table.shop_table{background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r-sm) !important;border-collapse:separate;border-spacing:0;overflow:hidden}
+.woocommerce table.shop_table th{background:var(--un-card2) !important;color:var(--un-bright) !important;font-size:12.5px;padding:11px 12px !important;border:0 !important;border-bottom:1px solid var(--un-line) !important;text-align:right}
+.woocommerce table.shop_table td{padding:11px 12px !important;border:0 !important;border-bottom:1px solid var(--un-head-line) !important;color:var(--un-text2) !important;font-size:13px}
+.woocommerce table.shop_table tr:last-child td{border-bottom:0 !important}
+
+/* ---------- 7) موبایل ---------- */
+@media (max-width:900px){
+  .woocommerce-checkout form.checkout{grid-template-columns:minmax(0,1fr);grid-template-areas:"cust" "head" "review"}
+  .woocommerce-checkout #order_review_heading{border-radius:var(--un-r) var(--un-r) 0 0;border-bottom:0;padding:14px 18px 10px}
+  .ww-txn-row{grid-template-columns:96px minmax(0,1fr) 88px 104px;font-size:12.5px}
+}
+@media (max-width:560px){
+  .ww-txn-row{grid-template-columns:1fr 1fr;gap:4px 10px}
+  .ww-txn-row--head{display:none}
+  .ww-txn-cell--amount{text-align:right}
+  .woo-wallet-add-amount{max-width:none}
+}
+
