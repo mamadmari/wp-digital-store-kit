@@ -54,6 +54,14 @@ function storekit_render_footer() {
     $credit  = (string) storekit_opt('footer_credit', '');
     $brand   = storekit_brand();
 
+    $socials = '';
+    foreach (array('social_telegram' => 'تلگرام', 'social_instagram' => 'اینستاگرام', 'social_whatsapp' => 'واتساپ') as $sk => $slabel) {
+        $surl = trim((string) storekit_opt($sk, ''));
+        if ($surl !== '') {
+            $socials .= '<a href="' . esc_url($surl) . '" target="_blank" rel="noopener nofollow">' . esc_html($slabel) . '</a>';
+        }
+    }
+
     echo '<footer class="sk-footer" role="contentinfo"><div class="sk-wrap">'
         . '<div class="sk-foot-top">'
         . '<div class="sk-foot-brand">'
@@ -62,7 +70,8 @@ function storekit_render_footer() {
         . '<p>' . esc_html(storekit_opt('tagline', 'اکانت، اشتراک و محصول دیجیتال اورجینال')) . '. تحویل '
         . esc_html(storekit_opt('delivery', '۳ ساعت تا ۲ روز کاری')) . '، گارانتی تعویض و پشتیبانی در ساعات اداری.</p>'
         . '<div class="sk-foot-pills"><span>تحویل ' . esc_html(storekit_opt('delivery', '۳ ساعت تا ۲ روز کاری')) . '</span>'
-        . '<span>گارانتی تعویض</span><span>پشتیبانی ' . esc_html(storekit_opt('hours', '۹ تا ۱۷ (اداری)')) . '</span></div>';
+        . '<span>گارانتی تعویض</span><span>پشتیبانی ' . esc_html(storekit_opt('hours', '۹ تا ۱۷ (اداری)')) . '</span></div>'
+        . ($socials !== '' ? '<div class="sk-foot-social">' . $socials . '</div>' : '');
 
     if ($showSeal) {
         $sealHref = 'https://trustseal.enamad.ir/?id=' . rawurlencode($id) . '&Code=' . rawurlencode($code);

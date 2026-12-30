@@ -79,10 +79,12 @@ function storekit_render_admin() {
         return;
     }
     $tab  = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'brand';
+    $open   = storekit_count_open_tickets();
     $tabs = array(
-        'brand' => 'برند و ظاهر',
-        'setup' => 'راه‌اندازی سریع',
-        'guide' => 'راهنما و وضعیت',
+        'brand'   => 'برند و ظاهر',
+        'setup'   => 'راه‌اندازی سریع',
+        'tickets' => 'تیکت‌های پشتیبانی' . ($open ? ' (' . $open . ')' : ''),
+        'guide'   => 'راهنما و وضعیت',
     );
     if (!isset($tabs[ $tab ])) {
         $tab = 'brand';
@@ -110,6 +112,8 @@ function storekit_render_admin() {
             storekit_render_brand_form();
         } elseif ($tab === 'setup') {
             storekit_render_setup_tab();
+        } elseif ($tab === 'tickets') {
+            storekit_render_tickets_tab();
         } else {
             storekit_render_guide_tab();
         }
@@ -205,6 +209,62 @@ function storekit_render_brand_form() {
                     <input class="regular-text" dir="ltr" name="storekit_settings[enamad_id]" value="<?php echo esc_attr($o['enamad_id']); ?>" placeholder="شناسهٔ نماد اعتماد">
                     <input class="regular-text" dir="ltr" name="storekit_settings[enamad_code]" value="<?php echo esc_attr($o['enamad_code']); ?>" placeholder="کد نماد اعتماد">
                     <p class="description">اگر هر دو خالی باشند هیچ نمادی نمایش داده نمی‌شود.</p>
+                </td>
+            </tr>
+        </table>
+
+        <h2 class="title">هدر، نوار اعلان و شبکه‌های اجتماعی</h2>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row"><label for="sk-header-bg">رنگ هدر</label></th>
+                <td>
+                    <input id="sk-header-bg" type="color" name="storekit_settings[header_bg]" value="<?php echo esc_attr($o['header_bg']); ?>">
+                    <p class="description">پس‌زمینهٔ هدر چسبان بالای سایت (پیش‌فرض: سرمه‌ای تیره <code>#0a1322</code>).</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="sk-announce">نوار اعلان بالای سایت</label></th>
+                <td>
+                    <input id="sk-announce" class="large-text" name="storekit_settings[announce_text]" value="<?php echo esc_attr($o['announce_text']); ?>" placeholder="مثلاً: جشنوارهٔ تخفیف تا پایان هفته…">
+                    <input class="large-text" dir="ltr" name="storekit_settings[announce_link]" value="<?php echo esc_attr($o['announce_link']); ?>" placeholder="https://example.com/offers/ (اختیاری)">
+                    <p class="description">خالی بگذارید تا نواری نمایش داده نشود. اگر لینک بدهید تمام نوار قابل کلیک می‌شود.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">شبکه‌های اجتماعی (فوتر)</th>
+                <td>
+                    <input class="regular-text" dir="ltr" name="storekit_settings[social_telegram]" value="<?php echo esc_attr($o['social_telegram']); ?>" placeholder="https://t.me/username">
+                    <input class="regular-text" dir="ltr" name="storekit_settings[social_instagram]" value="<?php echo esc_attr($o['social_instagram']); ?>" placeholder="https://instagram.com/username">
+                    <input class="regular-text" dir="ltr" name="storekit_settings[social_whatsapp]" value="<?php echo esc_attr($o['social_whatsapp']); ?>" placeholder="https://wa.me/98912...">
+                    <p class="description">هر لینکی که پر شود به‌صورت چیپ کنار نشان برند در فوتر نمایش داده می‌شود.</p>
+                </td>
+            </tr>
+        </table>
+
+        <h2 class="title">فروشگاه</h2>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row"><label for="sk-cols">ستون‌های شبکهٔ محصولات</label></th>
+                <td>
+                    <select id="sk-cols" name="storekit_settings[shop_cols]">
+                        <?php foreach (array('2' => '۲ ستون', '3' => '۳ ستون', '4' => '۴ ستون (پیش‌فرض)', '5' => '۵ ستون', '6' => '۶ ستون') as $scv => $scl) : ?>
+                            <option value="<?php echo esc_attr($scv); ?>" <?php selected((string) $o['shop_cols'], (string) $scv); ?>><?php echo esc_html($scl); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="sk-ppp">تعداد محصول در هر صفحه</label></th>
+                <td>
+                    <input id="sk-ppp" type="number" min="6" max="60" step="1" class="small-text" name="storekit_settings[shop_per_page]" value="<?php echo esc_attr($o['shop_per_page']); ?>">
+                    <span class="description">بین ۶ تا ۶۰ (پیش‌فرض ۲۴)</span>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">خرید مهمان</th>
+                <td>
+                    <label><input type="checkbox" name="storekit_settings[require_login]" value="1" <?php checked($o['require_login'], '1'); ?>> خرید و پرداخت فقط برای کاربران وارد‌شده</label>
+                    <p class="description">با برداشتن تیک، مهمان‌ها هم می‌توانند بدون ثبت‌نام خرید کنند؛ پیش‌فرض تیک‌دار است تا سفارش همه در حساب کاربری ثبت شود.</p>
                 </td>
             </tr>
         </table>
@@ -514,3 +574,254 @@ function storekit_render_update_status() {
     </div>
     <?php
 }
+
+/* -------------------------------------------------------------------------
+ * تیکت‌های پشتیبانی: پاسخ‌دهی مدیر از داشبورد استورکیت
+ * ---------------------------------------------------------------------- */
+
+/**
+ * شمارش تیکت‌ها بر اساس وضعیت (open / answered / closed).
+ *
+ * @return array
+ */
+function storekit_ticket_status_counts() {
+    $out = array('open' => 0, 'answered' => 0, 'closed' => 0, 'all' => 0);
+    $ids = get_posts(array(
+        'post_type'   => 'storekit_ticket',
+        'post_status' => array('publish', 'private'),
+        'numberposts' => -1,
+        'fields'      => 'ids',
+    ));
+    foreach ($ids as $pid) {
+        $s = (string) get_post_meta($pid, '_storekit_status', true);
+        if (!isset($out[$s]) || $s === 'all') {
+            $s = 'open';
+        }
+        $out[$s]++;
+        $out['all']++;
+    }
+    return $out;
+}
+
+/**
+ * تعداد تیکت‌های منتظر پاسخ (برای حباب منو و برچسب برگه).
+ *
+ * @return int
+ */
+function storekit_count_open_tickets() {
+    $c = storekit_ticket_status_counts();
+    return (int) $c['open'];
+}
+
+/**
+ * برچسب فارسی وضعیت تیکت.
+ *
+ * @param string $status وضعیت.
+ * @return string
+ */
+function storekit_ticket_status_label($status) {
+    $labels = array('open' => 'باز (منتظر پاسخ)', 'answered' => 'پاسخ داده شد', 'closed' => 'بسته');
+    return isset($labels[$status]) ? $labels[$status] : $labels['open'];
+}
+
+/**
+ * پردازش فرم پاسخ/تغییر وضعیت تیکت از داشبورد.
+ */
+add_action('admin_post_storekit_ticket_admin', function () {
+    if (!current_user_can('manage_options')) {
+        wp_die('دسترسی لازم را ندارید.');
+    }
+    check_admin_referer('storekit_ticket_admin');
+
+    $id = isset($_POST['ticket']) ? (int) $_POST['ticket'] : 0;
+    $do = isset($_POST['do']) ? sanitize_key($_POST['do']) : '';
+    $t  = get_post($id);
+    if (!$t || 'storekit_ticket' !== $t->post_type) {
+        storekit_admin_notice(array('type' => 'error', 'lines' => array('تیکت پیدا نشد.')));
+        wp_safe_redirect(storekit_admin_url('tickets'));
+        exit;
+    }
+
+    $lines = array();
+    $type  = 'success';
+
+    if ($do === 'reply') {
+        $msg = isset($_POST['message']) ? wp_kses_post(wp_unslash($_POST['message'])) : '';
+        if (trim(wp_strip_all_tags($msg)) === '') {
+            $type    = 'error';
+            $lines[] = 'متن پاسخ خالی است.';
+        } else {
+            $GLOBALS['storekit_ticket_no_notify'] = true;
+            storekit_ticket_add_reply($id, $msg, get_current_user_id());
+            storekit_ticket_set_status($id, 'answered');
+            storekit_ticket_notify_user($id, $msg);
+            $lines[] = 'پاسخ ثبت شد؛ در صفحهٔ تیکت مشتری دیده می‌شود و ایمیل اطلاع‌رسانی هم ارسال شد.';
+            update_post_meta($id, '_storekit_last_reply_at', current_time('mysql'));
+        }
+    } elseif ($do === 'status') {
+        $st = isset($_POST['status']) ? sanitize_key($_POST['status']) : 'open';
+        storekit_ticket_set_status($id, $st);
+        $lines[] = 'وضعیت تیکت به «' . storekit_ticket_status_label($st) . '» تغییر کرد.';
+    } elseif ($do === 'delete') {
+        wp_trash_post($id);
+        $lines[] = 'تیکت به سطل زباله منتقل شد.';
+        $id = 0;
+    } else {
+        $type    = 'error';
+        $lines[] = 'درخواست نامعتبر.';
+    }
+
+    storekit_admin_notice(array('type' => $type, 'lines' => $lines));
+    wp_safe_redirect(storekit_admin_url('tickets') . ($id ? '&t=' . $id : ''));
+    exit;
+});
+
+/**
+ * خروجی برگهٔ «تیکت‌های پشتیبانی»: فهرست تیکت‌ها + گفتگو + فرم پاسخ مدیر.
+ */
+function storekit_render_tickets_tab() {
+    $counts  = storekit_ticket_status_counts();
+    $status  = isset($_GET['status']) ? sanitize_key($_GET['status']) : 'all';
+    $open_id = isset($_GET['t']) ? (int) $_GET['t'] : 0;
+    if (!in_array($status, array('all', 'open', 'answered', 'closed'), true)) {
+        $status = 'all';
+    }
+
+    $tickets = get_posts(array(
+        'post_type'   => 'storekit_ticket',
+        'post_status' => array('publish', 'private'),
+        'numberposts' => 100,
+        'orderby'     => 'date',
+        'order'       => 'DESC',
+    ));
+    if ($status !== 'all') {
+        $tickets = array_values(array_filter($tickets, function ($t) use ($status) {
+            $s = (string) get_post_meta($t->ID, '_storekit_status', true);
+            if ($s === '') { $s = 'open'; }
+            return $s === $status;
+        }));
+    }
+    ?>
+    <style>
+        .sk-tk-admin-intro{margin:0 0 14px;color:#50575e}
+        .sk-tk-admin-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+        .sk-tk-admin-filters a{display:inline-block;padding:5px 12px;border-radius:999px;background:#f0f0f1;color:#2c3338;text-decoration:none;font-size:13px}
+        .sk-tk-admin-filters a.on{background:#6d5efc;color:#fff}
+        .sk-tk-admin{background:#fff;border:1px solid #dcdcde;border-radius:10px;margin:0 0 12px;padding:14px 16px}
+        .sk-tk-admin.is-open{border-inline-start:4px solid #d63638}
+        .sk-tk-admin-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#50575e}
+        .sk-tk-admin-head b{font-size:14.5px;color:#1d2327}
+        .sk-tk-admin-st{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#f0f0f1;color:#2c3338}
+        .sk-tk-admin-st.open{background:#fcf0f1;color:#b32d2e}
+        .sk-tk-admin-st.answered{background:#edfaef;color:#007017}
+        .sk-tk-admin-st.closed{background:#e7eff9;color:#185a9d}
+        .sk-tk-admin-body{margin-top:12px;border-top:1px solid #f0f0f1;padding-top:12px}
+        .sk-tk-msg-admin{background:#f6f7f7;border:1px solid #e3e5e8;border-radius:10px;padding:10px 14px;margin:0 0 10px}
+        .sk-tk-msg-admin .who{display:block;font-size:12px;color:#7a7f87;margin-bottom:4px}
+        .sk-tk-msg-admin.staff{background:#f2f0ff;border-color:#d9d3ff}
+        .sk-tk-admin textarea{width:100%;min-height:90px;border-radius:8px;border:1px solid #8c8f94;padding:10px}
+        .sk-tk-admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+        .sk-tk-admin-actions form{display:inline-flex;align-items:center;gap:8px;margin:0}
+        .sk-tk-open{font-weight:600;color:#6d5efc;text-decoration:none}
+    </style>
+    <p class="sk-tk-admin-intro">تیکت‌های ثبت‌شده از صفحهٔ «تیکت‌های پشتیبانی» حساب کاربری این‌جا می‌آید. با «پاسخ» متن شما در همان صفحه در بخش «پشتیبانی» دیده می‌شود، وضعیت تیکت «پاسخ داده شد» می‌شود و ایمیل اطلاع‌رسانی برای مشتری می‌رود (با قالب برند از تب «برند و ظاهر»).</p>
+
+    <nav class="sk-tk-admin-filters" aria-label="فیلتر وضعیت">
+        <?php
+        $filters = array(
+            'all'      => 'همه (' . $counts['all'] . ')',
+            'open'     => 'منتظر پاسخ (' . $counts['open'] . ')',
+            'answered' => 'پاسخ داده شد (' . $counts['answered'] . ')',
+            'closed'   => 'بسته (' . $counts['closed'] . ')',
+        );
+        foreach ($filters as $fk => $fl) :
+            $url = storekit_admin_url('tickets') . ($fk === 'all' ? '' : '&status=' . $fk);
+            ?>
+            <a class="<?php echo $fk === $status ? 'on' : ''; ?>" href="<?php echo esc_url($url); ?>"><?php echo esc_html($fl); ?></a>
+        <?php endforeach; ?>
+    </nav>
+
+    <?php if (!$tickets) : ?>
+        <div class="sk-tk-admin"><p style="margin:0">تیکتی با این وضعیت وجود ندارد. تیکت‌ها از حساب کاربری مشتری (صفحهٔ «تیکت‌های پشتیبانی») ثبت می‌شوند.</p></div>
+        <?php
+        return;
+    endif;
+
+    foreach ($tickets as $t) {
+        $st = (string) get_post_meta($t->ID, '_storekit_status', true);
+        if ($st === '') { $st = 'open'; }
+        $author = get_userdata((int) $t->post_author);
+        $aname  = $author ? $author->display_name : 'کاربر حذف‌شده';
+        $amail  = $author ? $author->user_email : '';
+        $isOpen = ($open_id === (int) $t->ID);
+        $turl   = storekit_admin_url('tickets') . '&t=' . (int) $t->ID;
+        ?>
+        <div class="sk-tk-admin <?php echo $st === 'open' ? 'is-open' : ''; ?>">
+            <div class="sk-tk-admin-head">
+                <b>#<?php echo (int) $t->ID; ?> — <?php echo esc_html($t->post_title); ?></b>
+                <span class="sk-tk-admin-st <?php echo esc_attr($st); ?>"><?php echo esc_html(storekit_ticket_status_label($st)); ?></span>
+                <span><?php echo esc_html($aname); ?><?php echo $amail ? ' (' . esc_html($amail) . ')' : ''; ?></span>
+                <span><?php echo esc_html(get_the_date('Y/m/d H:i', $t)); ?></span>
+                <a class="sk-tk-open" href="<?php echo esc_url($turl); ?>"><?php echo $isOpen ? 'بستن گفتگو' : 'نمایش و پاسخ'; ?></a>
+                <a href="<?php echo esc_url(get_edit_post_link($t->ID)); ?>">ویرایش در پیشخوان وردپرس</a>
+            </div>
+
+            <?php if ($isOpen) : ?>
+                <div class="sk-tk-admin-body">
+                    <div class="sk-tk-msg-admin customer">
+                        <span class="who"><?php echo esc_html($aname); ?> · <?php echo esc_html(get_the_date('Y/m/d H:i', $t)); ?></span>
+                        <?php echo wpautop(wp_kses_post($t->post_content)); ?>
+                    </div>
+
+                    <?php
+                    $comments = get_comments(array('post_id' => $t->ID, 'status' => 'approve', 'order' => 'ASC'));
+                    foreach ($comments as $c) :
+                        $cid   = (int) $c->user_id;
+                        $staff = ($cid && user_can($cid, 'manage_options'));
+                        $cname = $c->comment_author !== '' ? $c->comment_author : ($staff ? 'پشتیبانی' : $aname);
+                        ?>
+                        <div class="sk-tk-msg-admin <?php echo $staff ? 'staff' : 'customer'; ?>">
+                            <span class="who"><?php echo esc_html($staff ? $cname . ' (پشتیبانی)' : $cname); ?> · <?php echo esc_html(get_comment_date('Y/m/d H:i', $c)); ?></span>
+                            <?php echo wpautop(wp_kses_post($c->comment_content)); ?>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                        <input type="hidden" name="action" value="storekit_ticket_admin">
+                        <input type="hidden" name="do" value="reply">
+                        <input type="hidden" name="ticket" value="<?php echo (int) $t->ID; ?>">
+                        <?php wp_nonce_field('storekit_ticket_admin'); ?>
+                        <textarea name="message" rows="4" required placeholder="پاسخ پشتیبانی را بنویسید…"></textarea>
+                        <div class="sk-tk-admin-actions">
+                            <button type="submit" class="button button-primary">ارسال پاسخ و ایمیل به مشتری</button>
+                        </div>
+                    </form>
+
+                    <div class="sk-tk-admin-actions">
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="storekit_ticket_admin">
+                            <input type="hidden" name="do" value="status">
+                            <input type="hidden" name="ticket" value="<?php echo (int) $t->ID; ?>">
+                            <?php wp_nonce_field('storekit_ticket_admin'); ?>
+                            <select name="status">
+                                <?php foreach (array('open', 'answered', 'closed') as $sv) : ?>
+                                    <option value="<?php echo esc_attr($sv); ?>" <?php selected($st, $sv); ?>><?php echo esc_html(storekit_ticket_status_label($sv)); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit" class="button">تغییر وضعیت</button>
+                        </form>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('این تیکت به سطل زباله منتقل شود؟');">
+                            <input type="hidden" name="action" value="storekit_ticket_admin">
+                            <input type="hidden" name="do" value="delete">
+                            <input type="hidden" name="ticket" value="<?php echo (int) $t->ID; ?>">
+                            <?php wp_nonce_field('storekit_ticket_admin'); ?>
+                            <button type="submit" class="button button-link-delete">حذف تیکت</button>
+                        </form>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+}
+

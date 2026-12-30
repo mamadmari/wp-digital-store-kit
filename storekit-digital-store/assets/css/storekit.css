@@ -781,7 +781,8 @@ h1,h2,h3,h4,h5,h6,.entry-title,.page-title{color:#f1f5ff}
 blockquote,.wp-block-quote{background:#101b2f;border-color:#2a3a58;color:#dbe6f7}
 
 /* header */
-#header{background:#0a1322 !important;box-shadow:0 1px 0 #1b2842}
+#header{background:var(--sk-header-bg,#0a1322) !important;box-shadow:0 1px 0 #1b2842}
+#header .ct-header [data-row],#header [data-row]{background-color:var(--sk-header-bg,#0a1322) !important;background-image:none !important}
 #header .site-title,#header .site-title a{color:#f1f5ff !important}
 #header .ct-menu-link{color:#cfdcf0 !important}
 #header .ct-menu-link:hover,#header .current-menu-item .ct-menu-link,#header .current-menu-ancestor .ct-menu-link{color:#fff !important}
@@ -2013,3 +2014,11 @@ body.woocommerce-account .woocommerce-MyAccount-content .lost_reset_password .bu
 
 
 /* == /site49.css == */
+
+/* ===== ۲۷: نوار اعلان بالای سایت + شبکه‌های اجتماعی فوتر (نسخهٔ 2.3.0) ===== */
+.sk-announce{position:relative;z-index:100;display:block;text-align:center;font-size:13.5px;font-weight:700;line-height:1.9;padding:8px 16px;color:#fff;background:linear-gradient(90deg,var(--sk-primary,#6d5efc),var(--sk-cyan,#22d3ee))}
+.sk-announce a,.sk-announce span{color:#fff;text-decoration:none}
+.sk-announce a:hover{text-decoration:underline}
+.sk-foot-social{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sk-foot-social a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:#dbe6f7 !important;background:#101b2f;border:1px solid #26344f;text-decoration:none !important}
+.sk-foot-social a:hover{border-color:var(--sk-primary,#7c6cff);color:#fff !important}

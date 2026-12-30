@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_BLOCKSY_VERSION', '2.2.1');
+define('STOREKIT_BLOCKSY_VERSION', '2.3.0');
 
 /**
  * پشتیبانی‌های قالب.

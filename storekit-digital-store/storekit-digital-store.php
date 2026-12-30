@@ -3,7 +3,7 @@
  * Plugin Name:       StoreKit — Digital Store Kit
  * Plugin URI:        https://bathmanai.ir/storekit/
  * Description:       کیت کامل فروشگاه محصولات دیجیتال روی ووکامرس: حساب کاربری اختصاصی با کد تأیید ایمیل، تسویه‌حساب بدون آدرس، کیف پول، تیکت پشتیبانی، قالب ایمیل برند و اسکین صفحهٔ ورود. همراه با داشبورد مدیریتی (برند، لوگو، رنگ‌ها)، نصب یک‌کلیکی صفحات و محصولات نمونه و راهنمای راه‌اندازی.
- * Version:           2.2.1
+ * Version:           2.3.0
  * Update URI:        https://github.com/mamadmari/wp-digital-store-kit
  * Requires at least: 6.4
  * Requires PHP:      8.0
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STOREKIT_VERSION', '2.2.1');
+define('STOREKIT_VERSION', '2.3.0');
 define('STOREKIT_FILE', __FILE__);
 define('STOREKIT_PATH', plugin_dir_path(__FILE__));
 define('STOREKIT_URL', plugin_dir_url(__FILE__));
@@ -56,6 +56,15 @@ function storekit_defaults() {
         'footer_credit' => 'https://bathmanai.ir',
         'mail_logo_url' => '',
         'mail_accent'   => '#6d5efc',
+        'header_bg'     => '#0a1322',
+        'announce_text' => '',
+        'announce_link' => '',
+        'social_telegram'  => '',
+        'social_instagram' => '',
+        'social_whatsapp'  => '',
+        'shop_cols'     => '4',
+        'shop_per_page' => '24',
+        'require_login' => '1',
     );
 }
 
@@ -68,9 +77,10 @@ function storekit_defaults() {
  */
 function storekit_opt($key, $default = '') {
     static $cache = null;
-    if ($cache === null) {
+    if ($cache === null || !empty($GLOBALS['storekit_opt_dirty'])) {
         $saved = get_option('storekit_settings', array());
         $cache = wp_parse_args(is_array($saved) ? $saved : array(), storekit_defaults());
+        $GLOBALS['storekit_opt_dirty'] = false;
     }
     if ($key === 'support_email' && $cache[$key] === '') {
         return get_option('admin_email');
@@ -115,9 +125,16 @@ function storekit_support_phone() {
  * ---------------------------------------------------------------------- */
 
 add_action('admin_menu', function () {
+    $menuLabel = 'استورکیت';
+    if (function_exists('storekit_count_open_tickets')) {
+        $openTickets = storekit_count_open_tickets();
+        if ($openTickets > 0) {
+            $menuLabel .= ' <span class="awaiting-mod">' . (int) $openTickets . '</span>';
+        }
+    }
     add_menu_page(
         'StoreKit — فروشگاه دیجیتال',
-        'استورکیت',
+        $menuLabel,
         'manage_options',
         'storekit-settings',
         'storekit_render_settings',
@@ -156,16 +173,28 @@ function storekit_sanitize_settings($input) {
     if (!is_array($input)) {
         return $out;
     }
-    foreach (array('brand', 'tagline', 'hours', 'delivery', 'enamad_code', 'owner', 'address') as $k) {
+    foreach (array('brand', 'tagline', 'hours', 'delivery', 'enamad_code', 'owner', 'address', 'announce_text') as $k) {
         if (isset($input[$k])) {
             $out[$k] = sanitize_text_field($input[$k]);
         }
     }
-    foreach (array('accent', 'accent2') as $k) {
+    foreach (array('accent', 'accent2', 'header_bg') as $k) {
         if (isset($input[$k]) && preg_match('/^#[0-9a-fA-F]{6}$/', $input[$k])) {
             $out[$k] = strtolower($input[$k]);
         }
     }
+    foreach (array('announce_link', 'social_telegram', 'social_instagram', 'social_whatsapp') as $k) {
+        if (isset($input[$k])) {
+            $out[$k] = esc_url_raw(trim($input[$k]));
+        }
+    }
+    if (isset($input['shop_cols'])) {
+        $out['shop_cols'] = (string) max(2, min(6, (int) $input['shop_cols']));
+    }
+    if (isset($input['shop_per_page'])) {
+        $out['shop_per_page'] = (string) max(6, min(60, (int) $input['shop_per_page']));
+    }
+    $out['require_login'] = empty($input['require_login']) ? '' : '1';
     if (isset($input['logo_url'])) {
         $out['logo_url'] = esc_url_raw($input['logo_url']);
     }
@@ -236,17 +265,83 @@ add_action('wp_enqueue_scripts', function () {
     if (!storekit_theme_ready()) {
         return;
     }
+    // اولویت ۹۹۹: آخرین <link> استایل‌های سایت تا همیشه بعد از Blocksy چاپ شود.
     wp_enqueue_style('storekit', STOREKIT_URL . 'assets/css/storekit.css', array(), STOREKIT_VERSION);
+}, 999);
 
-    $accent  = storekit_opt('accent', '#6d5efc');
-    $accent2 = storekit_opt('accent2', '#22d3ee');
+/**
+ * متغیرهای رنگ کیت، در انتهای <head> چاپ می‌شوند.
+ *
+ * چرا این‌جا و نه با wp_add_inline_style؟ چون Blocksy پالت رنگ خودش را
+ * (`--theme-palette-color-1..8`) در head و بعد از استایل کیت چاپ می‌کند و
+ * مقدار روشن (سفید) آن هدر و فوتر را سفید می‌کرد. با چاپ در wp_head با
+ * اولویت ۹۹۹ این متغیرها بعد از همهٔ استایل‌های قالب می‌نشینند و برنده‌اند.
+ */
+add_action('wp_head', function () {
+    if (!storekit_theme_ready()) {
+        return;
+    }
+    $accent  = (string) storekit_opt('accent', '#6d5efc');
+    $accent2 = (string) storekit_opt('accent2', '#22d3ee');
     $dark    = storekit_shade($accent, -18);
-    wp_add_inline_style(
-        'storekit',
-        ':root{--sk-primary:' . $accent . ';--sk-primary-dark:' . $dark . ';--sk-cyan:' . $accent2 .
-        ';--theme-palette-color-1:' . $accent . ';--theme-palette-color-2:' . $dark . '}'
+    $head    = (string) storekit_opt('header_bg', '#0a1322');
+
+    $vars = array(
+        '--sk-primary'              => $accent,
+        '--sk-primary-dark'         => $dark,
+        '--sk-cyan'                 => $accent2,
+        '--sk-header-bg'            => $head,
+        '--theme-palette-color-1'   => $accent,
+        '--theme-palette-color-2'   => $dark,
+        '--theme-palette-color-3'   => '#e8eefb',
+        '--theme-palette-color-5'   => '#24334f',
+        '--theme-palette-color-6'   => '#0f1a2e',
+        '--theme-palette-color-7'   => '#0b1220',
+        '--theme-palette-color-8'   => $head,
     );
+    $css = '';
+    foreach ($vars as $k => $v) {
+        $css .= $k . ':' . $v . ';';
+    }
+    echo '<style id="storekit-vars">:root{' . $css . '}</style>' . "\n";
+}, 999);
+
+/**
+ * شبکهٔ محصولات و تعداد محصول در صفحه (از تنظیمات داشبورد).
+ */
+add_filter('loop_shop_columns', function () {
+    return max(2, min(6, (int) storekit_opt('shop_cols', '4')));
 }, 20);
+
+add_filter('loop_shop_per_page', function () {
+    return max(6, min(60, (int) storekit_opt('shop_per_page', '24')));
+}, 20);
+
+/**
+ * خرید مهمان: پیش‌فرض خاموش (فقط کاربران وارد‌شده). با گزینهٔ تنظیمات قابل باز کردن.
+ */
+add_filter('pre_option_woocommerce_enable_guest_checkout', function ($value) {
+    return ('1' === (string) storekit_opt('require_login', '1')) ? 'no' : $value;
+});
+
+/**
+ * نوار اعلان بالای سایت (بالای هدر) — از تنظیمات داشبورد.
+ */
+add_action('wp_body_open', function () {
+    if (is_admin() || !storekit_theme_ready()) {
+        return;
+    }
+    $text = trim((string) storekit_opt('announce_text', ''));
+    if ($text === '') {
+        return;
+    }
+    $link = trim((string) storekit_opt('announce_link', ''));
+    echo '<div class="sk-announce" role="region" aria-label="اطلاعیه">'
+        . ($link !== '' ? '<a href="' . esc_url($link) . '">' : '<span>')
+        . esc_html($text)
+        . ($link !== '' ? '</a>' : '</span>')
+        . '</div>';
+}, 1);
 
 /**
  * روشن/تیره کردن رنگ HEX (درصد مثبت = روشن‌تر).
@@ -272,6 +367,7 @@ function storekit_shade($hex, $percent) {
  * ثبت لوگوی انتخابی به‌عنوان لوگوی قالب هنگام ذخیرهٔ تنظیمات.
  */
 add_action('update_option_storekit_settings', function ($old, $new) {
+    $GLOBALS['storekit_opt_dirty'] = true;
     if (!is_array($new)) {
         return;
     }
