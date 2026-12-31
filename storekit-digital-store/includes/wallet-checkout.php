@@ -104,3 +104,19 @@ add_filter('woocommerce_order_item_name', function ($name) {
 add_filter('woocommerce_cart_item_name', function ($name) {
     return 'Wallet Topup' === trim(wp_strip_all_tags((string) $name)) ? 'شارژ کیف پول' : $name;
 }, 20, 1);
+
+/* 5) حذف تب و مسیر «انتقال کیف پول» (درخواست مالک — کیف پول فقط شارژ و ریزحساب) */
+add_filter('woo_wallet_nav_menu_items', function ($items) {
+    if (is_array($items)) {
+        unset($items['transfer']);
+    }
+    return $items;
+}, 20);
+add_filter('woo_wallet_is_enable_transfer', '__return_false');
+add_action('template_redirect', function () {
+    $p = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    if ('' !== $p && (false !== strpos($p, '/my-wallet/transfer') || false !== strpos($p, 'wallet_action=transfer'))) {
+        wp_safe_redirect(home_url('/my-account/my-wallet/'), 302);
+        exit;
+    }
+}, 30);

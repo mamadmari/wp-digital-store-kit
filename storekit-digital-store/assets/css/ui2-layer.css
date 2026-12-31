@@ -171,3 +171,52 @@ table.woo-wallet-transactions-table tr:last-child td{border-bottom:0 !important}
   .woo-wallet-add-amount{max-width:none}
 }
 
+
+/* ---------- 8) تکمیل پوشش تیرهٔ کیف پول روی CSS خود افزونهٔ woo-wallet (۲.۴.۱) ---------- */
+.woo-wallet-my-wallet-container .woo-wallet-header h2{color:var(--un-bright) !important}
+.woo-wallet-my-wallet-container .woo-wallet-header p{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .woo-wallet-top-section{background:transparent !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:0 !important;overflow:visible !important}
+.woo-wallet-my-wallet-container .woo-wallet-content-area{background:var(--un-card) !important;box-shadow:none !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;padding:20px 22px !important;overflow:visible !important}
+.woo-wallet-my-wallet-container .woo-wallet-stats-grid{background:transparent !important;margin-bottom:18px !important}
+.woo-wallet-my-wallet-container .woo-wallet-stat-card{background:var(--un-card2) !important;border:1px solid var(--un-line) !important;box-shadow:none !important;color:var(--un-text) !important}
+.woo-wallet-my-wallet-container .woo-wallet-stat-card__icon{background:rgba(109,94,252,.16) !important;color:var(--un-link) !important;border-radius:10px !important;width:38px !important;height:38px !important;align-items:center;justify-content:center}
+.woo-wallet-my-wallet-container .woo-wallet-stat-card__value,
+.woo-wallet-my-wallet-container .woo-wallet-stat-card__value .woocommerce-Price-amount{color:var(--un-bright) !important}
+.woo-wallet-my-wallet-container .woo-wallet-stat-card__label{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .woo-wallet-transactions-list{background:var(--un-card) !important;border:1px solid var(--un-line) !important;border-radius:var(--un-r) !important;box-shadow:none !important;padding:16px 20px !important}
+.woo-wallet-my-wallet-container .ww-txn-head{border-bottom:1px solid var(--un-head-line) !important;padding:0 0 12px !important;margin:0 0 2px !important}
+.woo-wallet-my-wallet-container .ww-txn-head .ww-txn-title{color:var(--un-bright) !important}
+.woo-wallet-my-wallet-container .ww-txn-head .ww-txn-meta{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-row{border:0 !important;border-top:1px solid var(--un-head-line) !important;background:transparent !important;padding:11px 2px !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-row:first-child{border-top:0 !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-row--head{background:transparent !important;border-top:0 !important;border-bottom:1px solid var(--un-line) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-row:not(.ww-txn-row--head):hover{background:rgba(255,255,255,.035) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-cell{color:var(--un-text2) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-cell--date{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-cell--desc{color:var(--un-text) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-row--head .ww-txn-cell{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-cell--amount.credit{color:var(--un-ok) !important}
+.woo-wallet-my-wallet-container .ww-txn-table .ww-txn-cell--amount.debit{color:var(--un-err) !important}
+.woo-wallet-my-wallet-container .ww-txn-empty{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .woo-wallet-section-title{background:transparent !important;color:var(--un-bright) !important;border-bottom:1px solid var(--un-head-line) !important}
+.woo-wallet-my-wallet-container .woo-wallet-form-wrapper{border:0 !important;border-radius:0 !important;padding:0 !important;background:transparent !important}
+.woo-wallet-my-wallet-container .woo-wallet-form-wrapper form{padding-top:0 !important}
+.woo-wallet-my-wallet-container .woo-wallet-form-wrapper label{color:var(--un-text2) !important}
+.woo-wallet-my-wallet-container .woo-wallet-form-wrapper input[type=submit]{background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;box-shadow:none !important;transform:none !important}
+
+
+/* ریزحساب (statement): متغیرهای خود افزونه تیره می‌شوند */
+.woo-wallet-my-wallet-container .woo-wallet-statement{--stmt-ink:#e8eefb !important;--stmt-muted:#9db0cc !important;--stmt-rule:#22304b !important;--stmt-tint:#16223a !important;--stmt-credit:#22c55e !important;--stmt-debit:#ef4444 !important;--stmt-accent:#7c6cff !important;background:transparent !important;color:var(--un-text) !important}
+.woo-wallet-my-wallet-container .ww-stmt-ghost{background:var(--un-bg2) !important;border:1px solid var(--un-line) !important;color:var(--un-text) !important;border-radius:var(--un-r-sm) !important}
+.woo-wallet-my-wallet-container .ww-stmt-ghost:hover{border-color:var(--un-accent) !important;color:#fff !important}
+.woo-wallet-my-wallet-container .ww-stmt-field label{color:var(--un-muted) !important}
+.woo-wallet-my-wallet-container .ww-stmt-field input[type=date]{background:var(--un-deep) !important;color:var(--un-bright) !important;border:1px solid var(--un-line2) !important;border-radius:var(--un-r-sm) !important;color-scheme:dark}
+.woo-wallet-my-wallet-container .ww-stmt-apply{background:linear-gradient(135deg,#6d5efc,#8b7bff) !important;border:0 !important;color:#fff !important;border-radius:var(--un-r-sm) !important}
+.woo-wallet-my-wallet-container .ww-stmt-term.is-closing{background:rgba(109,94,252,.12) !important}
+.woo-wallet-my-wallet-container .ww-stmt-table thead th{background:var(--un-card2) !important;color:var(--un-muted) !important;border-bottom:1px solid var(--un-line) !important}
+.woo-wallet-my-wallet-container .ww-stmt-table tbody tr{border-bottom-color:var(--un-head-line) !important}
+.woo-wallet-my-wallet-container .ww-stmt-table tbody td,.woo-wallet-my-wallet-container .ww-stmt-table tbody th{color:var(--un-text2) !important}
+.woo-wallet-my-wallet-container .ww-stmt-empty,.woo-wallet-my-wallet-container .ww-stmt-note,.woo-wallet-my-wallet-container .ww-stmt-period,.woo-wallet-my-wallet-container .ww-stmt-generated{color:var(--un-muted) !important}
+/* تب «انتقال کیف پول» حذف شده؛ پنهان‌سازی احتیاطی لینکش */
+.woo-wallet-nav-tabs .woo-wallet-nav-tab[href*="/transfer"]{display:none !important}
+

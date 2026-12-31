@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.1 — 2026-12-30
+
+- **کیف پول — پوشش تیرهٔ کامل** (بخش `8` لایهٔ `ui2-layer.css`؛ روی CSS خود افزونهٔ woo-wallet هم `!important` می‌گذارد): `.woo-wallet-top-section` (پس‌زمینهٔ سفید و سایه حذف شد)، `.woo-wallet-content-area`، `.woo-wallet-stats-grid`/`.woo-wallet-stat-card` + کاشی آیکن تیره، `.woo-wallet-transactions-list`/`.ww-txn-head`/`.ww-txn-row`/`.ww-txn-row--head`/`.ww-txn-cell` (خطوط و رنگ متن‌ها و hover)، `.ww-txn-empty`، `.woo-wallet-section-title`، `.woo-wallet-form-wrapper`، و **صفحهٔ «ریزحساب»** با تیره‌کردن متغیرهای `--stmt-*` خود افزونه + ورودی تاریخ تیره (`color-scheme:dark`) + دکمه‌های چاپ/CSV/بروزرسانی.
+- **حذف تب «انتقال کیف پول»**: فیلتر `woo_wallet_nav_menu_items` (حذف `transfer`) + `woo_wallet_is_enable_transfer=false` + ریدایرکت ۳۰۲ مسیر `/my-wallet/transfer` به کیف پول (به‌علاوه پنهان‌سازی CSS احتیاطی).
+- قالب فرزند و افزونه هر دو ۲.۴.۱ (برای نمایش به‌روزرسانی قالب در پیشخوان وردپرس).
+
 ## 2.4.0 — 2026-12-30
 
 - **لایهٔ یکسان‌سازی UI/UX (`assets/css/ui2-layer.css`)**: روی همهٔ نسخه‌ها اعمال می‌شود و شامل این‌هاست:
