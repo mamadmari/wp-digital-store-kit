@@ -2,7 +2,7 @@
 
 **پلاگین + قالب فرزند Blocksy** برای راه‌اندازی فروشگاه محصولات دیجیتال فارسی/راست‌چین: گیفت کارت، اکانت بازی، اشتراک استریم و لایسنس نرم‌افزار.
 
-[![نسخه](https://img.shields.io/badge/version-2.3.2-f5c451)](https://github.com/mamadmari/wp-digital-store-kit/releases)
+[![نسخه](https://img.shields.io/badge/version-2.4.0-f5c451)](https://github.com/mamadmari/wp-digital-store-kit/releases)
 [![مجوز](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
 [![وردپرس](https://img.shields.io/badge/WordPress-6.4%2B-21759b)](https://wordpress.org/)
 [![ووکامرس](https://img.shields.io/badge/WooCommerce-8%2B-7f54b3)](https://woocommerce.com/)
@@ -102,7 +102,7 @@ storekit-digital-store/
 └─ assets/
    ├─ css/storekit.css          # استایل کامل کیت (بدون نیاز به Custom CSS)
    ├─ demo/*.png                # تصاویر عمومی محصولات نمونه
-   └─ fonts/                    # وزیرمتن (SIL OFL) — سلف‌هاست
+   └─ fonts/                    # وزیرمتن (SIL OFL) + بی‌نازنین (تیترها) — سلف‌هاست
 ```
 
 ## داشبورد مدیریتی
